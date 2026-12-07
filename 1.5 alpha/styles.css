@@ -1,0 +1,2431 @@
+:root {
+  --accent: #007aff;
+  --button-blue: #006cde;
+  --accent-hover: #0051d1;
+  --active: #34c759;
+  --active-hover: #2db34e;
+  --active-ink: #123c20;
+  --active-soft: #e6f7e9;
+  --camera: #ffd60a;
+  --camera-hover: #edc400;
+  --camera-ink: #433500;
+  --danger: #bd2821;
+  --surface: #fff;
+  --border: #d1d1d6;
+  --text: #1d1d1f;
+  --muted: #535359;
+  --shadow: 0 8px 26px rgb(0 0 0 / 9%), 0 1px 4px rgb(0 0 0 / 7%);
+  --edge-top: max(12px, env(safe-area-inset-top));
+  --edge-bottom: max(12px, env(safe-area-inset-bottom));
+  --edge-left: max(12px, env(safe-area-inset-left));
+  --edge-right: max(12px, env(safe-area-inset-right));
+  --workspace-top: 82px;
+  --sidebar-width: min(312px, calc(100vw - var(--edge-left) - var(--edge-right)));
+  --target: 36px;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #fff;
+  color: var(--text);
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="text"], input[type="number"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+[hidden] { display: none !important; }
+
+#unifiedCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.icon-definitions { position: absolute; pointer-events: none; }
+.icon {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--button-fill, transparent);
+  color: var(--button-ink, var(--text));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Синяя панель команд, зелёные активные инструменты и жёлтый режим камеры. */
+:where(#toolbar .toolbar-group > button, #toolbar .tool-wrap > button, #drawingPlaneTools > button,
+       #transformPanel button, #timeline button, .primary-button) {
+  --button-fill: var(--button-blue);
+  --button-ink: #fff;
+  --button-hover: var(--accent-hover);
+}
+
+button.active,
+button[aria-pressed="true"],
+button[aria-expanded="true"] {
+  --button-fill: var(--active);
+  --button-ink: var(--active-ink);
+  --button-hover: var(--active-hover);
+  border-color: #238d40;
+}
+
+#orbitModeButton[aria-pressed="true"] {
+  --button-fill: var(--camera);
+  --button-ink: var(--camera-ink);
+  --button-hover: var(--camera-hover);
+  border-color: #ad8600;
+}
+
+#frameList button[aria-current] {
+  --button-fill: var(--accent-hover);
+  outline: 2px solid #00337d;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  button:hover:not(:disabled) { background: var(--button-hover, #f0f0f5); }
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled { opacity: .38; cursor: default; }
+
+#toolbar,
+#layerPanel,
+#transformPanel,
+#framePicker,
+.settings-menu {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+#toolbar {
+  position: fixed;
+  top: var(--edge-top);
+  inset-inline: var(--edge-left) var(--edge-right);
+  z-index: 1020;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  padding: 7px 8px;
+}
+
+.app-name {
+  margin-inline: 6px 4px;
+  font-size: 17px;
+  letter-spacing: -.035em;
+  font-weight: 760;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+
+.view-tools, .project-tools {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: 8px;
+}
+
+.project-tools { margin-inline-start: auto; gap: 5px; }
+#toolbar button:has(> .icon:only-child) { padding-inline: 0; }
+#projectButton .icon { width: 14px; height: 14px; }
+#exportButton { padding-inline: 14px; }
+
+#colorPickerSetting {
+  box-sizing: border-box;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px;
+  background: var(--surface);
+  cursor: pointer;
+}
+#colorPickerSetting:disabled { opacity: .35; cursor: default; }
+#colorPickerSetting::-webkit-color-swatch-wrapper { padding: 0; }
+#colorPickerSetting::-webkit-color-swatch { border: 1px solid rgb(32 42 59 / 20%); border-radius: 4px; }
+#colorPickerSetting::-moz-color-swatch { border: 1px solid rgb(32 42 59 / 20%); border-radius: 4px; }
+
+.brush-size {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--target);
+  padding-inline: 5px;
+  color: var(--muted);
+}
+.brush-size .icon { width: 15px; height: 15px; }
+.brush-size input { width: clamp(48px, 6vw, 82px); min-height: var(--target); margin: 0; cursor: pointer; }
+.brush-size output { width: 2ch; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+
+#drawingPlaneTools,
+.plane-offset {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#drawingPlaneTools {
+  flex-wrap: wrap;
+}
+
+#gridPlane, #drawingPlaneOffset {
+  box-sizing: border-box;
+  min-height: var(--target);
+  padding-inline: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+#drawingPlaneOffset {
+  width: 7ch;
+  font-size: max(16px, 1em);
+}
+
+.tool-wrap { position: relative; }
+
+.settings-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-start: 0;
+  z-index: 2;
+  width: min(246px, calc(100vw - var(--edge-left) - var(--edge-right)));
+  max-height: calc(100dvh - var(--workspace-top) - var(--edge-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  background: var(--surface);
+}
+
+.settings-menu.align-right { inset-inline: auto 0; }
+.settings-menu label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.settings-menu input[type="range"] { width: 100%; min-height: 24px; }
+.settings-menu .wide { width: 100%; justify-content: flex-start; text-align: start; }
+.settings-menu > div + div, #exportProgress:not(:empty) { margin-top: 8px; }
+#brushSettingsDropdown .wide { margin-top: 8px; border-color: var(--border); }
+#brushDropdown { width: min(260px, calc(100vw - var(--edge-left) - var(--edge-right))); }
+
+/* Brush picker: compact Wii-like icon rail; names appear beside the icon on hover/focus. */
+#toolbar .drawing-tools #brushDropdown {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  width: 58px;
+  min-width: 58px;
+  padding: 7px;
+  overflow: visible;
+}
+#brushDropdown .brush-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #d5e4f5;
+  border-radius: 11px;
+  background: #f8fbff;
+  color: #315a83;
+  overflow: visible;
+}
+#brushDropdown .brush-item .icon { width: 22px; height: 22px; }
+#brushDropdown .brush-item > span {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-5px, -50%);
+  width: max-content;
+  max-width: min(220px, calc(100vw - 100px));
+  padding: 7px 11px;
+  border: 1px solid #c9ddf4;
+  border-radius: 9px;
+  background: rgba(255,255,255,.98);
+  color: #17283e;
+  box-shadow: 0 5px 16px rgba(35,91,150,.16);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .13s ease, transform .13s ease, visibility .13s;
+}
+#brushDropdown .brush-item:hover > span,
+#brushDropdown .brush-item:focus-visible > span,
+#brushDropdown .brush-item[aria-pressed="true"]:focus-visible > span {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+#brushDropdown .brush-item[aria-pressed="true"] { background: #e6f7e9; border-color: #34c759; color: #17632d; }
+@media (hover: none) {
+  #toolbar .drawing-tools #brushDropdown { width: min(230px, calc(100vw - 90px)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #brushDropdown .brush-item { width: 100%; justify-content: flex-start; gap: 9px; padding: 0 9px; }
+  #brushDropdown .brush-item > span {
+    position: static; transform: none; width: auto; max-width: none; padding: 0;
+    border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    color: inherit; font-size: 12px; opacity: 1; visibility: visible; pointer-events: auto;
+  }
+}
+
+#projectMenu { width: min(222px, calc(100vw - var(--edge-left) - var(--edge-right))); }
+#projectMenu > button { width: 100%; justify-content: flex-start; }
+.menu-secondary { display: flex; justify-content: space-between; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+#exportMenu .wide { margin-top: 4px; background: var(--surface); border-color: var(--border); }
+#exportDownload { display: inline-flex; align-items: center; min-height: var(--target); color: var(--accent-hover); }
+.inline-label { min-height: var(--target); }
+.menu-title { margin: 10px 0 5px; font-weight: 700; }
+.brush-item {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  padding: 9px 12px;
+  text-align: start;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.mesh-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+.mesh-item { padding: 0; font-size: 19px; background: var(--surface); }
+
+#layerPanel {
+  position: fixed;
+  z-index: 1010;
+  top: var(--workspace-top);
+  right: var(--edge-right);
+  width: var(--sidebar-width);
+  max-height: calc(100dvh - var(--workspace-top) - var(--edge-bottom) - var(--target) - 8px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header, .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.panel-header {
+  flex-shrink: 0;
+  padding: 6px 8px 6px 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 { margin: 0; font-size: 15px; font-weight: 720; }
+.panel-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.panel-section { padding: 10px 12px; }
+.panel-section + .panel-section { border-top: 1px solid var(--border); }
+.panel-section h3 { margin: 0 0 7px; font-size: 13px; font-weight: 680; }
+.section-header { margin-bottom: 5px; }
+.section-header h3 { margin: 0; }
+
+.layer-list { display: grid; gap: 3px; }
+.layer-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.layer-item.active { border-color: #65b778; background: var(--active-soft); color: var(--active-ink); }
+.layer-name, .layer-rename { flex: 1; min-width: 0; }
+.layer-name { padding-inline: 4px; text-align: start; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer-rename { box-sizing: border-box; min-height: 34px; font: inherit; }
+.layer-controls { display: flex; }
+.layer-controls button, .visibility-toggle { padding: 0; color: var(--muted); }
+.layer-item .icon { width: 16px; height: 16px; }
+.layer-item .delete-layer-btn:hover { color: var(--danger); }
+
+#objectList { list-style: none; padding: 0; margin: 0; color: var(--muted); }
+#objectList li + li { margin-top: 4px; }
+.github-link { display: inline-flex; align-items: center; padding: 6px 12px 10px; color: var(--muted); }
+.github-link svg { width: 17px; height: 17px; fill: currentColor; }
+
+#transformPanel {
+  position: fixed;
+  z-index: 1000;
+  left: var(--edge-left);
+  top: calc(var(--workspace-top) + 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  max-height: calc(100dvh - var(--workspace-top) - var(--edge-bottom) - 34px);
+  overflow-y: auto;
+}
+
+.mode-button { width: var(--target); padding: 0; }
+#transformPanel.collapsed > :not(#collapseTransformButton) { display: none; }
+#transformPropertiesButton { font-size: 11px; }
+#transformProperties fieldset, #rigFields fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 4px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#transformProperties legend, #rigFields legend { padding-inline: 4px; font-size: 12px; font-weight: 600; }
+#transformProperties label { display: grid; gap: 2px; color: var(--muted); font-size: 12px; }
+#transformProperties input, #scenePanel input[type="number"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--target);
+  padding: 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 16px;
+}
+#transformProperties .link-scale { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 14px; }
+#transformProperties .link-scale input { width: 18px; height: 18px; min-height: 0; }
+#resetTransformButton { width: 100%; justify-content: flex-start; }
+
+.geometry-stack { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); }
+.geometry-stack h4 { margin: 0 0 7px; font-size: 12px; }
+.geometry-stack-operations { display: grid; gap: 7px; margin-bottom: 8px; }
+.geometry-operation { min-width: 0; padding: 7px; border: 1px solid var(--border); border-radius: 8px; }
+.geometry-operation-header { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 7px; }
+.geometry-operation-header strong { font-size: 11px; }
+.geometry-operation-enabled { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.geometry-operation-enabled input { width: 16px; height: 16px; min-height: 0; }
+.geometry-operation-actions { display: flex; gap: 3px; }
+.geometry-operation-actions button { min-width: 28px; min-height: 28px; padding: 2px 6px; font-size: 12px; }
+.geometry-operation fieldset { margin-bottom: 5px !important; }
+.geometry-operation fieldset:last-child { margin-bottom: 0 !important; }
+.geometry-stack > button { width: 100%; }
+.geometry-stack-hint { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+
+#timeline {
+  position: fixed;
+  bottom: var(--edge-bottom);
+  right: var(--edge-right);
+  z-index: 1001;
+  display: flex;
+  gap: 4px;
+}
+#timeline button { border-color: var(--border); }
+#framePickerButton, #savePoseButton { box-shadow: var(--shadow); }
+@media (min-width: 780px) {
+  body:has(#layerPanel:not([hidden])) #timeline { right: calc(var(--edge-right) + var(--sidebar-width) + 12px); }
+}
+#framePicker {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(360px, calc(100vw - var(--edge-left) - var(--edge-right)));
+  box-sizing: border-box;
+  padding: 8px;
+  background: var(--surface);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+#frameList { display: flex; flex: 1; gap: 6px; overflow-x: auto; }
+#frameList button { flex-shrink: 0; }
+#addFrameButton { flex-shrink: 0; }
+#framePicker { max-height: min(65dvh, calc(100dvh - var(--workspace-top) - var(--edge-bottom) - var(--target) - 12px)); overflow-y: auto; }
+#frameActions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#frameActions label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+#frameDuration { width: 64px; font-size: 16px; min-height: 32px; }
+#frameTime { font-size: 13px; }
+#onionSettings {
+  flex-basis: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 6px 2px 2px;
+  font-size: 14px;
+}
+#onionSettings label { display: flex; align-items: center; gap: 8px; }
+#onionHint { margin: 0; font-size: 13px; }
+#onionOpacity { min-width: 0; flex: 1; }
+@media (pointer: coarse) {
+  #onionSettings label { min-height: 36px; }
+  #onionSkin { width: 22px; height: 22px; }
+}
+
+#mouseIndicator {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+#mouseIndicator[data-mode="draw"] {
+  background: var(--active);
+  color: var(--active-ink);
+}
+#mouseIndicator[data-mode="orbit"] {
+  background: var(--camera);
+  color: var(--camera-ink);
+}
+#mouseIndicator[data-mode="snap"] {
+  background: var(--button-blue);
+  color: #fff;
+}
+
+/* Курсор ластика */
+#brushCursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border: 2px solid #333;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #fff;
+  pointer-events: none;
+  z-index: 900;
+}
+
+/* Подсказка при первом запуске */
+#hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  z-index: 1001;
+}
+
+/* Диагностика камеры (?debug) */
+#cameraPositionDisplay {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  padding: 6px 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: monospace;
+  font-size: 12px;
+  z-index: 1000;
+  border-radius: 4px;
+}
+
+/* Справка */
+#helpDialog {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  padding: 24px 28px;
+  max-width: 560px;
+  color: var(--text);
+}
+#helpDialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+#helpDialog h2 { margin: 0 0 12px; }
+#helpDialog table { border-collapse: collapse; width: 100%; font-size: 14px; }
+#helpDialog td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+#helpDialog td:first-child { white-space: nowrap; color: #555; }
+#helpDialog p { font-size: 13px; color: #555; }
+#helpDialog button { margin-top: 8px; font-size: 15px; }
+kbd {
+  background: #f0f0f5;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+@media (max-width: 1050px) {
+  .app-name { display: none; }
+}
+
+@media (max-width: 850px) {
+  .drawing-tools { flex-basis: 100%; }
+  .view-tools, .project-tools { border: 0; padding-inline-start: 0; }
+  .tool-wrap { position: static; }
+  .settings-menu { top: calc(100% + 7px); }
+}
+
+@media (max-width: 500px) {
+  #toolbar { padding: 5px; }
+  #brushButton span, .brush-size .icon { display: none; }
+  .brush-size { padding-inline: 2px; }
+  .toolbar-group { gap: 2px; }
+  .project-tools { gap: 4px; }
+}
+
+@media (pointer: coarse) {
+  :root { --target: 48px; }
+  .settings-menu input[type="range"] { min-height: 42px; }
+  .settings-menu input[type="checkbox"] { width: 22px; height: 22px; }
+  .layer-name { font-size: 15px; }
+}
+
+#scenePanel summary { cursor: pointer; font-weight: 670; min-height: 26px; }
+#scenePanel label { display: grid; gap: 3px; margin-block: 5px; }
+#scenePanel .rig-stage-toggle { display: flex; align-items: center; gap: 6px; }
+#scenePanel .rig-stage-toggle input { width: 22px; height: 22px; }
+.rig-mode-hint { margin: 4px 0 8px; padding: 7px 9px; border-left: 3px solid var(--active); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.4; }
+#scenePanel input, #scenePanel select { box-sizing: border-box; width: 100%; min-width: 0; font-size: 16px; }
+#scenePanel button { text-align: start; }
+.rig-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+#rigPreview { max-width: 92vw; max-width: 92dvw; max-height: 92dvh; }
+#rigPreviewCanvas canvas { display: block; max-width: 100%; max-height: 72dvh; width: auto; height: auto; object-fit: contain; }
+
+#rigMarkers {
+  position: fixed;
+  z-index: 960;
+  inset: calc(var(--workspace-top) + 30px) var(--edge-right)
+         calc(var(--edge-bottom) + var(--target) + 8px)
+         calc(var(--edge-left) + var(--target) + 12px);
+  pointer-events: none;
+}
+@media (min-width: 780px) {
+  body:has(#layerPanel:not([hidden])) #rigMarkers {
+    right: calc(var(--edge-right) + var(--sidebar-width) + 12px);
+  }
+}
+
+#rigMarkers .rig-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--target);
+  padding: 0;
+  border-radius: 50%;
+  border-color: #fff;
+  background: var(--button-blue);
+  color: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#rigMarkers .rig-marker[data-kind="light"] { background: var(--camera); color: var(--camera-ink); }
+#rigMarkers .rig-marker[aria-pressed="true"] { z-index: 1; outline: 2px solid var(--active); outline-offset: 1px; }
+#rigMarkers.rig-interaction-mode .rig-marker { outline: 2px solid var(--active); outline-offset: 3px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--active) 22%, transparent), 0 2px 8px rgb(0 0 0 / 35%); }
+#rigMarkers.rig-interaction-mode .rig-marker[aria-pressed="true"] { outline-width: 3px; outline-offset: 4px; box-shadow: 0 0 0 7px color-mix(in srgb, var(--active) 32%, transparent), 0 2px 10px rgb(0 0 0 / 45%); }
+#rigMarkers.rig-interaction-mode .rig-marker:hover { filter: brightness(1.15); }
+#rigMarkers .rig-marker:active { cursor: grabbing; }
+.rig-marker-name {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 15px;
+}
+
+/* Панель диагностики событий графического пера */
+#penDebugPanel {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 3000;
+  width: min(620px, calc(100vw - 28px));
+  max-height: min(55vh, 520px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+#penDebugPanel[hidden] { display: none; }
+.pen-debug-header, .pen-debug-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pen-debug-header strong { font-size: 15px; }
+#penDebugPanel p { margin: 10px 0; }
+.pen-debug-actions { justify-content: flex-start; flex-wrap: wrap; }
+.pen-debug-actions span { opacity: .7; }
+.pen-debug-log {
+  margin: 12px 0 0;
+  padding-left: 28px;
+  font: 12px/1.5 monospace;
+  overflow-wrap: anywhere;
+}
+.pen-debug-log li { padding: 3px 0; border-top: 1px solid var(--border); }
+
+/* Гибридное управление камерой и светом: простые действия видны сразу,
+   точные оси и координаты остаются дополнительным инструментом. */
+.rig-quick-controls {
+  display: grid;
+  gap: 9px;
+  margin: 8px 0 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.rig-interaction-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.rig-interaction-actions button[aria-pressed="true"] {
+  border-color: var(--active);
+  background: color-mix(in srgb, var(--active) 16%, var(--surface));
+  color: var(--text);
+}
+.rig-range-control {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px !important;
+}
+.rig-range-control input[type="range"] { grid-column: 1 / -1; width: 100%; }
+.rig-range-control output {
+  color: var(--muted, var(--text));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rig-color-control {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+.rig-color-control input[type="color"] { width: 52px !important; min-height: 34px; }
+.rig-advanced-details {
+  margin: 8px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.rig-advanced-details summary { cursor: pointer; font-size: 13px; color: var(--text); }
+.rig-object-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+#rigMarkers .rig-direction-line {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  height: 2px;
+  transform-origin: 0 50%;
+  border-top: 2px dashed #f8fafc;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%));
+  pointer-events: none;
+}
+#rigMarkers .rig-direction-handle {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--button-blue);
+  box-shadow: 0 0 0 1px #164a95, 0 2px 5px rgb(0 0 0 / 50%);
+  cursor: crosshair;
+  touch-action: none;
+  pointer-events: auto;
+}
+#rigMarkers .rig-direction-handle::before,
+#rigMarkers .rig-direction-handle::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  border-radius: 2px;
+}
+#rigMarkers .rig-direction-handle::before { width: 12px; height: 2px; left: 7px; top: 12px; }
+#rigMarkers .rig-direction-handle::after { width: 2px; height: 12px; left: 12px; top: 7px; }
+#rigMarkers.rig-aim-mode .rig-marker[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: 4px; }
+#rigMarkers.rig-precision-mode .rig-marker[aria-pressed="true"] { outline: 2px solid var(--active); outline-offset: 2px; }
+
+.rig-quick-controls[hidden],
+#rigMarkers .rig-direction-line[hidden],
+#rigMarkers .rig-direction-handle[hidden] { display: none !important; }
+
+.rig-quick-title { display: block; font-size: 14px; }
+
+
+/* Подсказка размещения объектов в духе режима строительства The Sims.
+   Она информирует о возможном пересечении, но никогда не блокирует перемещение. */
+#placementStatus {
+  position: fixed;
+  z-index: 2500;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  max-width: min(560px, calc(100vw - 28px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 8px 13px;
+  border: 1px solid #15985f;
+  border-radius: 999px;
+  background: rgb(14 116 70 / 94%);
+  color: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 28%);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+  pointer-events: none;
+}
+#placementStatus[data-state="invalid"] {
+  border-color: #dc2626;
+  background: rgb(185 28 28 / 95%);
+}
+#placementStatus[hidden] { display: none !important; }
+
+/* Catarse Move Gizmo — компактная контекстная обратная связь */
+.transform-readout {
+  position: fixed;
+  z-index: 12000;
+  pointer-events: none;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 9px;
+  background: rgba(25, 31, 42, .92);
+  color: #f8fafc;
+  box-shadow: 0 5px 18px rgba(0,0,0,.2);
+  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+
+/* International text fallback: browser/system fonts provide CJK and Indic glyphs. */
+:root { --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { font-family: var(--ui-font); }
+.language-picker { display: inline-flex; align-items: center; min-width: 0; }
+.language-picker select { max-width: 132px; min-width: 92px; font: inherit; color: inherit; background: var(--panel, transparent); border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+/* 1.2.35 — Wii Classic × Creative Studio: a calm, compact workspace. */
+:root {
+  --accent: #087fe8;
+  --button-blue: #0875df;
+  --accent-hover: #075fc0;
+  --surface: #fbfdff;
+  --border: #c9d9ed;
+  --text: #17283e;
+  --muted: #52647b;
+  --shadow: 0 10px 28px rgb(34 76 126 / 13%), 0 2px 6px rgb(34 76 126 / 7%);
+  --workspace-top: 76px;
+  --target: 42px;
+}
+
+/* Catarse 1.2.37 — restrained Wii × Creative Studio skin.
+   Keep the original Catarse blue/green/yellow state language; simplify layout,
+   avoid floating controls colliding with the mode indicator or each other. */
+body {
+  background: linear-gradient(145deg, #f3f8ff 0%, #eaf3ff 52%, #f8fbff 100%);
+}
+
+#toolbar {
+  min-height: 54px;
+  flex-wrap: nowrap;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid #c9ddf4;
+  border-radius: 13px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 3px 14px rgba(35,91,150,.10);
+}
+.app-name {
+  min-height: 38px;
+  padding-inline: 8px 13px;
+  color: #006cde;
+  font-size: 19px;
+  letter-spacing: -.04em;
+}
+.toolbar-group { gap: 4px; flex-wrap: nowrap; }
+.view-tools, .project-tools { border-inline-start: 1px solid #d8e5f3; padding-inline-start: 8px; }
+.project-tools { margin-inline-start: auto; gap: 5px; }
+#toolbar button, #transformPanel button, #timeline button {
+  border-radius: 9px;
+  transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+#toolbar .toolbar-group > button,
+#toolbar .tool-wrap > button,
+#transformPanel button,
+#timeline button,
+.primary-button {
+  border: 1px solid #b8d3f0;
+  box-shadow: 0 1px 3px rgba(24,83,145,.10);
+}
+#toolbar button.active,
+#toolbar button[aria-pressed="true"],
+#toolbar button[aria-expanded="true"],
+#transformPanel button.active,
+#transformPanel button[aria-pressed="true"] {
+  border-color: #25964b;
+  box-shadow: 0 0 0 2px rgba(52,199,89,.13);
+}
+#toolbar button:active, #transformPanel button:active, #timeline button:active {
+  transform: translateY(1px) scale(.985);
+}
+
+/* A slim, light tool dock: recognisably Catarse, not a separate dark app. */
+#toolbar .drawing-tools {
+  position: fixed;
+  z-index: 1025;
+  top: calc(var(--workspace-top) + 12px);
+  left: var(--edge-left);
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: 54px;
+  max-height: calc(100dvh - var(--workspace-top) - var(--edge-bottom) - 24px);
+  overflow: visible;
+  padding: 6px 5px;
+  border: 1px solid #c9ddf4;
+  border-radius: 13px;
+  background: rgba(255,255,255,.97);
+  color: #244666;
+  box-shadow: 0 4px 16px rgba(35,91,150,.12);
+}
+#toolbar .drawing-tools .tool-palette,
+#toolbar .drawing-tools .tool-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+#toolbar .drawing-tools .tool-settings {
+  padding-top: 5px;
+  border-top: 1px solid #d8e5f3;
+}
+#toolbar .drawing-tools .tool-wrap { position: relative; }
+#toolbar .drawing-tools button {
+  width: 42px;
+  min-width: 42px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #315a83;
+  box-shadow: none;
+}
+#toolbar .drawing-tools button .icon { width: 20px; height: 20px; }
+#toolbar .drawing-tools button.active,
+#toolbar .drawing-tools button[aria-pressed="true"],
+#toolbar .drawing-tools button[aria-expanded="true"] {
+  border-color: #25964b;
+  background: #34c759;
+  color: #123c20;
+  box-shadow: 0 2px 6px rgba(30,145,67,.18);
+}
+#toolbar .drawing-tools button:hover:not(:disabled) { background: #edf5ff; }
+#toolbar .drawing-tools button.active:hover,
+#toolbar .drawing-tools button[aria-pressed="true"]:hover { background: #2db34e; }
+#toolbar .drawing-tools #brushButton span { display: none; }
+#toolbar .drawing-tools #colorPickerSetting {
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 4px;
+  border: 1px solid #b8cce2;
+  border-radius: 8px;
+  background: #fff;
+}
+#toolbar .drawing-tools .brush-size {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 48px;
+  padding: 1px 0;
+  color: #536b84;
+  font-size: 10px;
+}
+#toolbar .drawing-tools .brush-size .icon { width: 14px; height: 14px; }
+#toolbar .drawing-tools .brush-size input { width: 42px; min-height: 20px; accent-color: var(--accent); }
+#toolbar .drawing-tools .brush-size output { color: #315a83; }
+#toolbar .drawing-tools .settings-menu {
+  top: 0;
+  left: calc(100% + 8px);
+  right: auto;
+  width: min(250px, calc(100vw - 84px));
+  max-height: min(70dvh, 560px);
+  border-color: #c9ddf4;
+  border-radius: 12px;
+  color: var(--text);
+  background: rgba(255,255,255,.98);
+}
+#toolbar .drawing-tools .settings-menu.align-right { left: calc(100% + 8px); right: auto; }
+#toolbar .drawing-tools .primitive-wrap { order: 2; }
+
+/* The 3D plane controls are a separate dock below the header, never in the
+   flex flow of the command bar. They begin to the right of the mode badge. */
+#drawingPlaneTools {
+  position: fixed;
+  z-index: 1008;
+  top: calc(var(--workspace-top) + 7px);
+  left: calc(var(--edge-left) + 190px);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - var(--edge-left) - var(--edge-right) - 205px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 6px;
+  border: 1px solid #c9ddf4;
+  border-radius: 11px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 3px 12px rgba(35,91,150,.10);
+  scrollbar-width: thin;
+}
+#drawingPlaneTools > * { flex: 0 0 auto; }
+#drawingPlaneTools > button { min-height: 32px; padding-inline: 8px; font-size: 12px; }
+#gridPlane, #drawingPlaneOffset { min-height: 32px; font-size: 12px; }
+#drawingPlaneOffset { width: 6ch; }
+#mouseIndicator {
+  top: calc(100% + 7px);
+  left: 70px;
+  z-index: 1030;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid #9ed9ad;
+  background: #e6f7e9;
+  color: #17632e;
+  box-shadow: 0 2px 8px rgba(35,91,150,.09);
+}
+#mouseIndicator[data-mode="draw"] { background: #e6f7e9; color: #17632e; }
+#mouseIndicator[data-mode="orbit"] { background: #fff5c2; color: #433500; border-color: #e8cf56; }
+
+#layerPanel {
+  top: calc(var(--edge-top) + 66px);
+  right: var(--edge-right);
+  width: min(286px, calc(100vw - 92px));
+  max-height: calc(100dvh - var(--edge-top) - 84px);
+  border: 1px solid #c9ddf4;
+  border-radius: 13px;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 4px 16px rgba(35,91,150,.12);
+}
+#layerPanel .panel-header { padding: 8px 10px 8px 13px; }
+#layerPanel .panel-header h2 { color: #244666; font-size: 14px; }
+#layerPanel .panel-section { padding: 9px 11px; }
+#layerPanel .layer-list button, #layerPanel .object-list button { border-radius: 8px; }
+
+#transformPanel {
+  top: auto;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  flex-direction: row;
+  gap: 4px;
+  max-width: calc(100vw - 112px);
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px;
+  border: 1px solid #c9ddf4;
+  border-radius: 12px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 4px 14px rgba(35,91,150,.12);
+}
+#transformPanel .mode-button { width: var(--target); min-width: var(--target); }
+#transformPanel button { background: #edf5ff; color: #244666; }
+#transformPanel button[aria-pressed="true"] { background: var(--active); color: var(--active-ink); }
+#timeline { bottom: max(12px, env(safe-area-inset-bottom)); right: var(--edge-right); }
+#framePicker, .settings-menu { border-color: #c9ddf4; border-radius: 12px; }
+#hint { box-shadow: var(--shadow); }
+
+@media (max-width: 1050px) {
+  #toolbar { gap: 4px; padding-inline: 7px; }
+  .app-name { font-size: 17px; padding-inline: 4px 8px; }
+  #toolbar .view-tools { overflow-x: auto; }
+  #toolbar .project-tools { flex-shrink: 0; }
+  #drawingPlaneTools { left: calc(var(--edge-left) + 178px); max-width: calc(100vw - var(--edge-left) - var(--edge-right) - 190px); }
+  #layerPanel { width: min(270px, calc(100vw - 88px)); }
+}
+@media (max-width: 650px) {
+  :root { --edge-left: 8px; --edge-right: 8px; --edge-top: max(7px, env(safe-area-inset-top)); --edge-bottom: max(8px, env(safe-area-inset-bottom)); --target: 44px; }
+  #toolbar { inset-inline: 8px; min-height: 48px; flex-wrap: nowrap; overflow-x: auto; border-radius: 12px; }
+  .app-name { display: none; }
+  #toolbar .view-tools { border: 0; padding: 0; }
+  #toolbar .view-tools button { min-width: 38px; min-height: 38px; padding-inline: 7px; }
+  #toolbar .project-tools { margin-left: auto; padding-left: 4px; }
+  #projectButton span, #exportButton span { display: none; }
+  #exportButton { min-width: 40px; padding: 0 8px; }
+  #toolbar .drawing-tools {
+    top: auto; left: 50%; bottom: max(8px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); flex-direction: row; align-items: center;
+    width: auto; max-width: calc(100vw - 16px); max-height: none;
+    overflow-x: auto; overflow-y: visible; padding: 4px 6px; border-radius: 12px;
+  }
+  #toolbar .drawing-tools .tool-palette,
+  #toolbar .drawing-tools .tool-settings { flex-direction: row; align-items: center; gap: 3px; }
+  #toolbar .drawing-tools .tool-settings { padding: 0 0 0 5px; border-top: 0; border-left: 1px solid #d8e5f3; }
+  #toolbar .drawing-tools button { width: 38px; min-width: 38px; min-height: 38px; }
+  #toolbar .drawing-tools #colorPickerSetting { width: 30px; height: 30px; min-height: 30px; }
+  #toolbar .drawing-tools .brush-size { min-height: 38px; flex-direction: row; gap: 2px; }
+  #toolbar .drawing-tools .brush-size .icon, #toolbar .drawing-tools .brush-size output { display: none; }
+  #toolbar .drawing-tools .brush-size input { width: 54px; min-height: 32px; }
+  #toolbar .drawing-tools .settings-menu { top: auto; bottom: calc(100% + 8px); left: 0; max-height: 55dvh; }
+  #drawingPlaneTools {
+    top: calc(var(--workspace-top) + 5px); left: 8px; right: 8px;
+    max-width: none; justify-content: flex-start;
+  }
+  #mouseIndicator { display: none !important; }
+  #transformPanel { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 58px); max-width: calc(100vw - 16px); }
+  #transformPanel .mode-button { min-width: 38px; width: 38px; min-height: 38px; }
+  #layerPanel { top: auto; right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 112px); width: min(340px, calc(100vw - 16px)); max-height: min(54dvh, 480px); }
+  #timeline { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 112px); right: 12px; }
+  #rigMarkers { inset: 64px 8px 116px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toolbar button, #transformPanel button, #timeline button { transition: none; }
+}
+
+/* Catarse 1.2.39 — Wii-style iconography across the primary workspace. */
+.iconized-button {
+  position: relative;
+  isolation: isolate;
+}
+.iconized-button > .icon:first-child {
+  width: 20px;
+  height: 20px;
+}
+.iconized-button > .button-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Tooltips use the already-localized title attribute (all four languages). */
+@media (hover: hover) and (pointer: fine) {
+  .iconized-button[title]:hover::after,
+  .iconized-button[title]:focus-visible::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: min(240px, 55vw);
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: rgba(255,255,255,.98);
+    color: #17283e;
+    box-shadow: 0 5px 18px rgba(34,76,126,.16);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+    pointer-events: none;
+  }
+  #toolbar .project-tools .iconized-button[title]::after,
+  #timeline .iconized-button[title]::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    top: calc(100% + 8px);
+    transform: none;
+  }
+  #transformPanel .iconized-button[title]::after { inset-inline-start: calc(100% + 9px); }
+}
+/* On touch screens labels remain available to assistive technology; tapping/focusing
+   a control exposes its title without permanently crowding the canvas. */
+@media (pointer: coarse) {
+  .iconized-button:focus::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 60vw;
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #17283e;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    pointer-events: none;
+  }
+}
+
+/* Catarse 1.2.40 — consistent icon dock for the workspace (without hiding panel content). */
+.iconized-button {
+  position: relative;
+  isolation: isolate;
+  width: var(--target);
+  min-width: var(--target);
+  height: var(--target);
+  min-height: var(--target);
+  padding: 0 !important;
+  border-radius: 10px;
+}
+.iconized-button > .icon:first-child {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.iconized-button > .button-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Wii-like label card. Top toolbar labels open downward; side tools open outward. */
+@media (hover: hover) and (pointer: fine) {
+  .iconized-button[title]:hover::after,
+  .iconized-button[title]:focus-visible::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: calc(100% + 9px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: min(240px, 55vw);
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: rgba(255,255,255,.98);
+    color: #17283e;
+    box-shadow: 0 5px 18px rgba(34,76,126,.16);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+  #toolbar .iconized-button[title]::after,
+  #timeline .iconized-button[title]::after {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    top: calc(100% + 7px);
+    transform: translateY(-3px);
+  }
+  #toolbar .project-tools .iconized-button[title]::after,
+  #timeline .iconized-button[title]::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+  #transformPanel .iconized-button[title]::after,
+  #layerPanel .iconized-button[title]::after { inset-inline-start: calc(100% + 9px); }
+  .iconized-button[title]:hover::after,
+  .iconized-button[title]:focus-visible::after { animation: wiiTooltipIn .13s ease-out both; }
+}
+@keyframes wiiTooltipIn {
+  from { opacity: 0; translate: 0 2px; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* Touch has no hover: keyboard/tap focus reveals the same localized label. */
+@media (pointer: coarse) {
+  .iconized-button:focus-visible::after,
+  .iconized-button:focus::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 60vw;
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #17283e;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+  #toolbar .iconized-button:focus::after,
+  #timeline .iconized-button:focus::after {
+    inset-inline-start: 0;
+    top: calc(100% + 7px);
+    transform: none;
+  }
+}
+
+
+/* Catarse 1.2.42 — icon-first 3D workspace controls. */
+#drawingPlaneTools {
+  align-items: center;
+  gap: 5px;
+}
+#drawingPlaneTools .plane-select-wrap,
+#drawingPlaneTools .plane-offset {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 3px 7px;
+  border: 1px solid #c9d9ed;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff 0%, #f5f9ff 100%);
+  color: #28415f;
+  box-shadow: 0 2px 6px rgba(35, 91, 150, .08);
+}
+#drawingPlaneTools .plane-select-wrap > .icon,
+#drawingPlaneTools .plane-offset > .icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #2674c8;
+}
+#drawingPlaneTools .plane-select-wrap select {
+  min-width: 62px;
+  max-width: 82px;
+  min-height: 28px;
+  padding: 2px 18px 2px 3px;
+  border: 0;
+  outline-offset: 2px;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+#drawingPlaneTools .plane-offset {
+  gap: 4px;
+  padding-inline: 6px;
+}
+#drawingPlaneTools .plane-offset > span {
+  color: #49627e;
+  font-size: 12px;
+  font-weight: 700;
+}
+#drawingPlaneTools #drawingPlaneOffset {
+  width: 6ch;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 1px solid #d5e1ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #203b5a;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#drawingPlaneTools > button.iconized-button {
+  --target: 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border: 1px solid #c9d9ed;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff 0%, #f5f9ff 100%);
+  color: #2869ad;
+  box-shadow: 0 2px 6px rgba(35, 91, 150, .08);
+  transition: background .14s ease, border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+#drawingPlaneTools > button.iconized-button:hover {
+  border-color: #8db9e8;
+  background: #edf6ff;
+  transform: translateY(-1px);
+}
+#drawingPlaneTools > button.iconized-button[aria-pressed="true"] {
+  border-color: #72a8df;
+  background: #e5f1ff;
+  color: #155da8;
+  box-shadow: inset 0 0 0 1px rgba(38, 116, 200, .12), 0 2px 7px rgba(35, 91, 150, .12);
+}
+#drawingPlaneTools > button.iconized-button > .icon {
+  width: 19px;
+  height: 19px;
+}
+#drawingPlaneTools > button.iconized-button[title]::after {
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  top: calc(100% + 7px);
+  transform: translate(-50%, -3px);
+  max-width: min(220px, calc(100vw - 24px));
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#drawingPlaneTools > button.iconized-button[title]:hover::after,
+#drawingPlaneTools > button.iconized-button[title]:focus-visible::after {
+  transform: translate(-50%, 0);
+}
+#drawingPlaneTools > .plane-select-wrap,
+#drawingPlaneTools > .plane-offset {
+  flex: 0 0 auto;
+}
+@media (max-width: 650px) {
+  #drawingPlaneTools {
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  #drawingPlaneTools > button.iconized-button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  #drawingPlaneTools .plane-select-wrap,
+  #drawingPlaneTools .plane-offset {
+    min-height: 42px;
+  }
+  #drawingPlaneTools .plane-select-wrap select {
+    min-height: 34px;
+    font-size: 14px;
+  }
+  #drawingPlaneTools #drawingPlaneOffset {
+    min-height: 34px;
+    font-size: 16px;
+  }
+  #drawingPlaneTools > button.iconized-button[title]::after {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    top: auto;
+    bottom: calc(100% + 7px);
+    transform: translateY(3px);
+    text-align: start;
+  }
+  #drawingPlaneTools > button.iconized-button[title]:focus::after {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawingPlaneTools > button.iconized-button { transition: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #drawingPlaneTools .plane-select-wrap[title]:hover::after,
+  #drawingPlaneTools .plane-select-wrap:focus-within::after,
+  #drawingPlaneTools .plane-offset[title]:hover::after,
+  #drawingPlaneTools .plane-offset:focus-within::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: 50%;
+    top: calc(100% + 7px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(230px, calc(100vw - 24px));
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: rgba(255,255,255,.98);
+    color: #17283e;
+    box-shadow: 0 5px 18px rgba(34,76,126,.16);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    animation: wiiTooltipIn .13s ease-out both;
+  }
+}
+@media (pointer: coarse) {
+  #drawingPlaneTools .plane-select-wrap:focus-within::after,
+  #drawingPlaneTools .plane-offset:focus-within::after {
+    content: attr(title);
+    position: absolute;
+    z-index: 3000;
+    inset-inline-start: 0;
+    top: calc(100% + 7px);
+    width: max-content;
+    max-width: min(68vw, 240px);
+    padding: 7px 10px;
+    border: 1px solid #c9d9ed;
+    border-radius: 9px;
+    background: #fff;
+    color: #17283e;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+}
+#drawingPlaneTools .plane-select-wrap,
+#drawingPlaneTools .plane-offset { position: relative; }
+
+/* Keep the floating labels outside the dock's paint area instead of clipping them. */
+#drawingPlaneTools {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - var(--edge-left) - var(--edge-right) - 16px);
+  overflow: visible;
+  flex-wrap: wrap;
+}
+#drawingPlaneTools > button.iconized-button[title]::after {
+  content: attr(title);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .13s ease, transform .13s ease, visibility .13s ease;
+}
+#drawingPlaneTools > button.iconized-button[title]:hover::after,
+#drawingPlaneTools > button.iconized-button[title]:focus-visible::after,
+#drawingPlaneTools > button.iconized-button[title]:focus::after {
+  opacity: 1;
+  visibility: visible;
+}
+#drawingPlaneTools .plane-select-wrap[title]::after,
+#drawingPlaneTools .plane-offset[title]::after {
+  content: attr(title);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .13s ease, transform .13s ease, visibility .13s ease;
+}
+#drawingPlaneTools .plane-select-wrap[title]:hover::after,
+#drawingPlaneTools .plane-select-wrap:focus-within::after,
+#drawingPlaneTools .plane-offset[title]:hover::after,
+#drawingPlaneTools .plane-offset:focus-within::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (max-width: 650px) {
+  #drawingPlaneTools {
+    box-sizing: border-box;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+}
+
+
+/* Catarse 1.2.42 revision — one coherent 3D control dock and one tooltip layer. */
+#drawingPlaneTools {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - var(--edge-left) - var(--edge-right) - 16px);
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  overflow: visible;
+  border: 1px solid #d5e2f0;
+  border-radius: 14px;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 5px 18px rgba(34,76,126,.12), 0 1px 2px rgba(34,76,126,.06);
+  backdrop-filter: blur(12px);
+}
+#drawingPlaneTools > * { flex: 0 0 auto; }
+#drawingPlaneTools .plane-select-wrap,
+#drawingPlaneTools .plane-offset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid #dce6f1;
+  border-radius: 10px;
+  background: #f8fbff;
+  color: #284766;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+#drawingPlaneTools .plane-select-wrap { min-width: 136px; }
+#drawingPlaneTools .plane-select-wrap > .icon,
+#drawingPlaneTools .plane-offset > .icon {
+  width: 17px; height: 17px; flex: 0 0 17px; color: #2877c7;
+}
+#drawingPlaneTools .plane-select-wrap select {
+  min-width: 76px; max-width: 100px; min-height: 30px;
+  padding: 2px 18px 2px 2px; border: 0; outline-offset: 2px;
+  background: transparent; color: inherit; font: inherit; font-size: 12px;
+}
+#drawingPlaneTools .plane-offset { gap: 5px; }
+#drawingPlaneTools .plane-offset > span {
+  color: #54708d; font-size: 11px; font-weight: 750;
+}
+#drawingPlaneTools #drawingPlaneOffset {
+  width: 6ch; min-height: 29px; padding: 2px 5px;
+  border: 1px solid #d7e3ef; border-radius: 7px;
+  background: #fff; color: #203b5a; font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#drawingPlaneTools > button.iconized-button {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; min-width: 36px; height: 36px; min-height: 36px;
+  padding: 0 !important; border: 1px solid #d5e2f0; border-radius: 10px;
+  background: linear-gradient(180deg,#fff 0%,#f4f8fd 100%);
+  color: #286db4; box-shadow: 0 1px 2px rgba(35,91,150,.07);
+  transition: background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+#drawingPlaneTools > button.iconized-button > .icon { width: 19px; height: 19px; flex: none; }
+#drawingPlaneTools > button.iconized-button > .button-label {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+#drawingPlaneTools > button.iconized-button:hover {
+  border-color: #9bbfe5; background: #eef6ff; transform: translateY(-1px);
+}
+#drawingPlaneTools > button.iconized-button:focus-visible,
+#drawingPlaneTools .plane-select-wrap:focus-within,
+#drawingPlaneTools .plane-offset:focus-within {
+  outline: 2px solid rgba(37,119,199,.35); outline-offset: 2px;
+}
+#drawingPlaneTools > button.iconized-button[aria-pressed="true"] {
+  border-color: #7eafe0; background: #e8f3ff; color: #145fa9;
+  box-shadow: inset 0 0 0 1px rgba(38,116,200,.12),0 2px 5px rgba(35,91,150,.09);
+}
+#drawingPlaneTools > #snapDrawingButton[aria-pressed="true"] {
+  border-color: #79bd8b; background: #e8f7ec; color: #19723a;
+  box-shadow: inset 0 0 0 1px rgba(39,143,69,.12),0 2px 5px rgba(35,120,65,.09);
+}
+#drawingPlaneTools > #pickDrawingDepthButton { margin-inline-start: 2px; }
+#drawingPlaneTools > #pickDrawingDepthButton::before {
+  content: ""; position: absolute; inset-inline-start: -6px; top: 7px; bottom: 7px;
+  width: 1px; background: #dce6f1;
+}
+/* Tooltips are localized by i18n.js and rendered only once (no native title popup). */
+#drawingPlaneTools [data-custom-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute; z-index: 4000; top: calc(100% + 9px); left: 50%;
+  width: max-content; max-width: min(260px,calc(100vw - 24px));
+  padding: 7px 10px; border: 1px solid #d5e1ef; border-radius: 9px;
+  background: #fff; color: #203b5a;
+  box-shadow: 0 5px 18px rgba(34,76,126,.16);
+  font-size: 12px; font-weight: 600; line-height: 1.25;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; opacity: 0; visibility: hidden;
+  transform: translate(-50%,-3px);
+  transition: opacity .14s ease,transform .14s ease,visibility .14s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  #drawingPlaneTools [data-custom-tooltip]:hover::after,
+  #drawingPlaneTools [data-custom-tooltip]:focus-visible::after {
+    opacity: 1; visibility: visible; transform: translate(-50%,0);
+  }
+}
+@media (pointer:coarse) {
+  #drawingPlaneTools [data-custom-tooltip]:focus::after,
+  #drawingPlaneTools [data-custom-tooltip]:focus-within::after {
+    opacity: 1; visibility: visible; transform: translate(-50%,0);
+  }
+}
+#drawingPlaneTools > :first-child[data-custom-tooltip]::after { left: 0; transform: translate(0,-3px); text-align: left; }
+#drawingPlaneTools > :first-child[data-custom-tooltip]:hover::after,
+#drawingPlaneTools > :first-child[data-custom-tooltip]:focus-visible::after,
+#drawingPlaneTools > :first-child[data-custom-tooltip]:focus-within::after { transform: translate(0,0); }
+#drawingPlaneTools > :last-child[data-custom-tooltip]::after { left: auto; right: 0; transform: translate(0,-3px); }
+#drawingPlaneTools > :last-child[data-custom-tooltip]:hover::after,
+#drawingPlaneTools > :last-child[data-custom-tooltip]:focus-visible::after,
+#drawingPlaneTools > :last-child[data-custom-tooltip]:focus::after { transform: translate(0,0); }
+@media (max-width: 650px) {
+  #drawingPlaneTools {
+    left: 8px; right: 8px; width: auto; max-width: none;
+    gap: 6px; padding: 6px; overflow: visible; flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  #drawingPlaneTools .plane-select-wrap,
+  #drawingPlaneTools .plane-offset { min-height: 42px; padding-inline: 8px; }
+  #drawingPlaneTools > button.iconized-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; }
+  #drawingPlaneTools .plane-select-wrap select { min-height: 34px; font-size: 14px; }
+  #drawingPlaneTools #drawingPlaneOffset { min-height: 34px; font-size: 16px; }
+  #drawingPlaneTools [data-custom-tooltip]::after { top: auto; bottom: calc(100% + 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawingPlaneTools > button.iconized-button,
+  #drawingPlaneTools [data-custom-tooltip]::after { transition: none; }
+}
+
+
+/* Catarse 1.2.44 — final single-source tooltip layer for the 3D dock.
+   Older generic [title] tooltip rules are intentionally neutralized here. */
+#drawingPlaneTools [title]::after,
+#drawingPlaneTools .iconized-button[title]::after {
+  content: none !important;
+  display: none !important;
+}
+#drawingPlaneTools [data-custom-tooltip] {
+  position: relative;
+}
+#drawingPlaneTools [data-custom-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 5000;
+  top: calc(100% + 9px);
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 7px 11px;
+  border: 1px solid #d5e1ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #203b5a;
+  box-shadow: 0 5px 18px rgba(34,76,126,.18);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -3px);
+  transition: opacity .14s ease, transform .14s ease, visibility .14s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  #drawingPlaneTools [data-custom-tooltip]:hover::after,
+  #drawingPlaneTools [data-custom-tooltip]:focus-visible::after,
+  #drawingPlaneTools [data-custom-tooltip]:focus-within::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+@media (pointer: coarse) {
+  #drawingPlaneTools [data-custom-tooltip]:focus::after,
+  #drawingPlaneTools [data-custom-tooltip]:focus-within::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+  #drawingPlaneTools > button.iconized-button {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 650px) {
+  #drawingPlaneTools [data-custom-tooltip]::after {
+    top: auto;
+    bottom: calc(100% + 9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawingPlaneTools [data-custom-tooltip]::after { transition: none; }
+}
+
+
+/* 1.2.45: old pseudo-element tooltips are disabled for the 3D dock.
+   A single fixed-position tooltip is managed by tooltip.js. */
+#drawingPlaneTools [data-custom-tooltip]::before,
+#drawingPlaneTools [data-custom-tooltip]::after,
+#drawingPlaneTools [title]::before,
+#drawingPlaneTools [title]::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.catarse-tooltip {
+  position: fixed;
+  z-index: 100000;
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 7px 11px;
+  border: 1px solid #cbd9e9;
+  border-radius: 9px;
+  background: rgba(255,255,255,.98);
+  color: #203b5a;
+  box-shadow: 0 5px 18px rgba(34,76,126,.18);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  opacity: 1;
+  visibility: visible;
+  animation: catarseTooltipIn .12s ease-out both;
+}
+.catarse-tooltip[hidden] { display: none !important; }
+@keyframes catarseTooltipIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .catarse-tooltip { animation: none; } }
+
+
+/* Catarse 1.2.46: hard-disable every legacy pseudo-tooltip in the 3D dock.
+   The only visible tooltip is the fixed element created by tooltip.js. */
+#drawingPlaneTools [data-custom-tooltip]::after,
+#drawingPlaneTools [data-custom-tooltip]::before,
+#drawingPlaneTools [title]::after,
+#drawingPlaneTools [title]::before,
+#drawingPlaneTools > button.iconized-button[title]::after,
+#drawingPlaneTools > button.iconized-button[data-custom-tooltip]::after,
+#drawingPlaneTools > .plane-select-wrap[title]::after,
+#drawingPlaneTools > .plane-offset[title]::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  animation: none !important;
+}
+#drawingPlaneTools > button.iconized-button > .button-label {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important; border: 0 !important;
+}
+.catarse-tooltip {
+  position: fixed !important; z-index: 100000 !important;
+  width: max-content !important; max-width: min(320px, calc(100vw - 16px)) !important;
+  white-space: nowrap !important; overflow: hidden !important;
+  overflow-wrap: normal !important; text-overflow: ellipsis !important;
+  pointer-events: none !important;
+}
+
+
+/* Catarse 1.2.47 — mobile workspace layout cleanup.
+   Keep the desktop UI and all tool behavior unchanged. */
+@media (max-width: 650px) {
+  /* The command bar remains a single scrollable row; it must not squeeze
+     individual controls into narrow vertical columns. */
+  #toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 48px;
+    max-height: 54px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #toolbar::-webkit-scrollbar { display: none; }
+  #toolbar .toolbar-group { flex: 0 0 auto; flex-wrap: nowrap; }
+  #toolbar .view-tools,
+  #toolbar .project-tools { flex-wrap: nowrap; }
+  #toolbar .drawing-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: calc(100vw - 16px);
+    scrollbar-width: none;
+  }
+
+  /* 3D controls become a deliberate two-column dock rather than a row
+     that wraps unpredictably based on translated label lengths. */
+  #drawingPlaneTools {
+    position: fixed;
+    top: calc(var(--edge-top) + 56px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 6px;
+    padding: 7px;
+    overflow: visible;
+    border-radius: 13px;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 4px 14px rgba(35,91,150,.13);
+  }
+  #drawingPlaneTools > .plane-select-wrap,
+  #drawingPlaneTools > .plane-offset {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  #drawingPlaneTools .plane-select-wrap select {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 34px;
+    font-size: 14px;
+  }
+  #drawingPlaneTools .plane-offset #drawingPlaneOffset {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    font-size: 16px;
+  }
+  #drawingPlaneTools > button.iconized-button {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px !important;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #drawingPlaneTools > button.iconized-button > .icon {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+  }
+  #drawingPlaneTools > button.iconized-button > .button-label {
+    position: static !important;
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    clip: auto !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    line-height: 1.2;
+    font-weight: 650;
+  }
+  /* The single fixed tooltip is useful on touch, but never allowed to
+     overlap the controls or persist after the brief tap hint. */
+  .catarse-tooltip {
+    max-width: min(260px, calc(100vw - 24px)) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: break-word !important;
+    text-overflow: clip !important;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  #drawingPlaneTools { gap: 5px; padding: 6px; }
+  #drawingPlaneTools > button.iconized-button { padding-inline: 7px !important; gap: 6px; }
+  #drawingPlaneTools > button.iconized-button > .button-label { font-size: 11px; }
+}
+
+@media (max-width: 650px) and (orientation: landscape) {
+  #drawingPlaneTools {
+    top: calc(var(--edge-top) + 54px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: min(42dvh, 190px);
+    overflow-y: auto;
+  }
+  #drawingPlaneTools > .plane-select-wrap,
+  #drawingPlaneTools > .plane-offset,
+  #drawingPlaneTools > button.iconized-button {
+    min-height: 38px;
+    height: 38px;
+  }
+  #toolbar .drawing-tools {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Catarse 1.2.48 — unified mobile-first workspace rules.
+   The same controls remain available on every device; only their layout adapts. */
+:root {
+  --workspace-gutter: clamp(6px, 1.2vw, 14px);
+  --control-gap: clamp(4px, .7vw, 8px);
+}
+
+html, body { min-height: 100%; }
+body { min-height: 100dvh; }
+#unifiedCanvas { touch-action: none; }
+
+/* Mid-size screens: preserve the desktop workspace while reducing collisions. */
+@media (min-width: 651px) and (max-width: 1100px) {
+  #toolbar {
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  #toolbar .toolbar-group { gap: 3px; }
+  #toolbar .project-tools { margin-inline-start: auto; }
+  #drawingPlaneTools {
+    max-width: calc(100vw - var(--edge-left) - var(--edge-right) - 190px);
+  }
+  #layerPanel {
+    width: min(286px, calc(100vw - 96px));
+  }
+}
+
+/* Phone workspace: command bar at the top, drawing dock at the bottom,
+   and the 3D controls in a swipeable, single-row dock between them. */
+@media (max-width: 650px) {
+  :root {
+    --edge-left: max(6px, env(safe-area-inset-left));
+    --edge-right: max(6px, env(safe-area-inset-right));
+    --edge-top: max(6px, env(safe-area-inset-top));
+    --edge-bottom: max(6px, env(safe-area-inset-bottom));
+    --target: 44px;
+    --workspace-top: 116px;
+  }
+
+  #toolbar {
+    top: var(--edge-top);
+    inset-inline: var(--edge-left) var(--edge-right);
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+    min-height: 48px;
+    max-height: 52px;
+    gap: 5px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #toolbar::-webkit-scrollbar { display: none; }
+  #toolbar .toolbar-group,
+  #toolbar .view-tools,
+  #toolbar .project-tools { flex: 0 0 auto; flex-wrap: nowrap; }
+  #toolbar .view-tools,
+  #toolbar .project-tools { border: 0; padding-inline-start: 4px; }
+  #toolbar .project-tools { margin-inline-start: 0; }
+  #toolbar .view-tools button { min-width: 40px; min-height: 40px; }
+  #projectButton span, #exportButton span { display: inline; }
+  #projectButton, #exportButton { padding-inline: 9px; }
+
+  #toolbar .drawing-tools {
+    position: fixed;
+    z-index: 1025;
+    top: auto;
+    right: var(--edge-right);
+    bottom: var(--edge-bottom);
+    left: var(--edge-left);
+    transform: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    width: auto;
+    max-width: none;
+    max-height: 58px;
+    gap: 5px;
+    padding: 5px 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #toolbar .drawing-tools::-webkit-scrollbar { display: none; }
+  #toolbar .drawing-tools .tool-palette,
+  #toolbar .drawing-tools .tool-settings {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+  #toolbar .drawing-tools .tool-settings {
+    padding: 0 0 0 5px;
+    border-top: 0;
+    border-left: 1px solid #d8e5f3;
+  }
+  #toolbar .drawing-tools button {
+    flex: 0 0 42px;
+    width: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    height: 42px;
+  }
+  #toolbar .drawing-tools #colorPickerSetting {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #toolbar .drawing-tools .brush-size {
+    flex: 0 0 auto;
+    flex-direction: row;
+    min-height: 42px;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  #toolbar .drawing-tools .brush-size .icon,
+  #toolbar .drawing-tools .brush-size output { display: inline-block; }
+  #toolbar .drawing-tools .brush-size input { width: 64px; min-height: 36px; }
+  #toolbar .drawing-tools .settings-menu {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    max-width: calc(100vw - 20px);
+    max-height: min(58dvh, 460px);
+  }
+  #toolbar .drawing-tools .settings-menu.align-right { left: 0; right: auto; }
+
+  #drawingPlaneTools {
+    position: fixed;
+    z-index: 1008;
+    top: calc(var(--edge-top) + 56px);
+    left: var(--edge-left);
+    right: var(--edge-right);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: auto;
+    max-width: none;
+    max-height: 52px;
+    padding: 4px 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #drawingPlaneTools::-webkit-scrollbar { display: none; }
+  #drawingPlaneTools > * { flex: 0 0 auto; min-width: 0; }
+  #drawingPlaneTools > .plane-select-wrap,
+  #drawingPlaneTools > .plane-offset {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 100px;
+    min-height: 42px;
+    padding: 3px 7px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  #drawingPlaneTools .plane-select-wrap select {
+    width: auto;
+    min-width: 58px;
+    max-width: 92px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  #drawingPlaneTools .plane-offset #drawingPlaneOffset {
+    width: 5ch;
+    min-width: 5ch;
+    min-height: 36px;
+    font-size: 16px;
+  }
+  #drawingPlaneTools > button.iconized-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 44px;
+    min-height: 42px;
+    height: 42px;
+    padding: 0 10px !important;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  #drawingPlaneTools > button.iconized-button > .icon {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+  }
+  #drawingPlaneTools > button.iconized-button > .button-label {
+    position: static !important;
+    display: inline;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible;
+    clip: auto !important;
+    white-space: nowrap !important;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  /* On touch screens, hints must not cover controls or remain after focus. */
+  #drawingPlaneTools [data-custom-tooltip]::before,
+  #drawingPlaneTools [data-custom-tooltip]::after,
+  #drawingPlaneTools [title]::before,
+  #drawingPlaneTools [title]::after { display: none !important; content: none !important; }
+  .catarse-tooltip { display: none !important; }
+
+  #transformPanel {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--edge-bottom) + 62px);
+    transform: translateX(-50%);
+    max-width: calc(100vw - 16px);
+    max-height: 50px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  #transformPanel::-webkit-scrollbar { display: none; }
+  #transformPanel button { flex: 0 0 42px; min-width: 42px; min-height: 42px; }
+
+  #layerPanel {
+    top: calc(var(--edge-top) + 112px);
+    right: var(--edge-right);
+    bottom: calc(var(--edge-bottom) + 116px);
+    width: min(330px, calc(100vw - 16px));
+    max-height: none;
+  }
+  #timeline {
+    right: var(--edge-right);
+    bottom: calc(var(--edge-bottom) + 116px);
+    max-width: calc(100vw - 16px);
+  }
+  #framePicker {
+    right: 0;
+    width: min(340px, calc(100vw - 16px));
+    max-height: min(55dvh, 440px);
+  }
+  #rigMarkers {
+    inset: calc(var(--edge-top) + 116px) 8px calc(var(--edge-bottom) + 116px) 8px;
+  }
+  #mouseIndicator { display: none !important; }
+}
+
+/* Landscape phones have less height: compress the docks, not the controls. */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root { --workspace-top: 100px; }
+  #toolbar { max-height: 46px; min-height: 44px; }
+  #drawingPlaneTools { top: calc(var(--edge-top) + 50px); max-height: 44px; }
+  #drawingPlaneTools > .plane-select-wrap,
+  #drawingPlaneTools > .plane-offset,
+  #drawingPlaneTools > button.iconized-button { min-height: 36px; height: 36px; }
+  #toolbar .drawing-tools { max-height: 50px; }
+  #toolbar .drawing-tools button { min-height: 40px; height: 40px; }
+  #transformPanel { bottom: calc(var(--edge-bottom) + 54px); max-height: 46px; }
+  #layerPanel { top: calc(var(--edge-top) + 96px); bottom: calc(var(--edge-bottom) + 104px); }
+  #timeline { bottom: calc(var(--edge-bottom) + 104px); }
+}
+
+/* Catarse primitive picker: purpose-drawn SVGs, consistent touch targets. */
+.primitive-picker {
+  width: min(360px, calc(100vw - 24px));
+  padding: 12px;
+  z-index: 1200;
+  border-radius: 16px;
+}
+.primitive-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+.primitive-picker-close {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 6px;
+}
+.primitive-picker .primitive-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  margin-bottom: 8px;
+}
+.primitive-picker .menu-title {
+  margin: 12px 0 7px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mesh-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.mesh-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 7px 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+}
+.mesh-item .primitive-icon {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mesh-item-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.mesh-item:active,
+.mesh-item:focus-visible { border-color: var(--accent); background: var(--surface-hover, #edf5ff); }
+@media (pointer: coarse) {
+  .primitive-picker {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--edge-bottom) + 72px);
+    transform: translateX(-50%);
+    width: min(390px, calc(100vw - 20px));
+    max-height: min(62dvh, 520px);
+    overflow-y: auto;
+    padding: 14px;
+    box-shadow: 0 12px 40px rgba(20, 45, 75, .24);
+  }
+  .mesh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .mesh-item { min-height: 72px; }
+  .mesh-item .primitive-icon { width: 30px; height: 30px; }
+  .mesh-item-label { font-size: 12px; }
+}
+
+
+/* Catarse 1.5.0-alpha.4 — primitive picker opens beside its trigger. */
+.primitive-picker.primitive-picker-floating {
+  z-index: 5000 !important;
+  box-sizing: border-box;
+  display: block;
+  min-width: 220px;
+  border: 1px solid #c9ddf4;
+  border-radius: 16px;
+  background: rgba(255,255,255,.985);
+  box-shadow: 0 12px 36px rgba(20,45,75,.25);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  transform: none;
+  transform-origin: left center;
+  animation: primitive-picker-slide-side .16s ease-out both;
+}
+.primitive-picker.primitive-picker-floating[hidden] { display: none !important; }
+@keyframes primitive-picker-slide-side {
+  from { opacity: 0; translate: -8px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primitive-picker.primitive-picker-floating { animation: none; }
+}
+
+
+/* Catarse 1.5.0-alpha.3 — centered, more legible desktop wordmark. */
+#toolbar > .app-name {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 104px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 0 3px 0 0;
+  padding: 0 8px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  color: #006cde;
+}
+@media (max-width: 1050px) {
+  #toolbar > .app-name { display: none; }
+}

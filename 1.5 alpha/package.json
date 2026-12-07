@@ -1,0 +1,16 @@
+{
+  "name": "catarse",
+  "version": "1.5.0-alpha.4",
+  "description": "Catarse — browser-based 2D graphics editor with 3D support",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  }
+}

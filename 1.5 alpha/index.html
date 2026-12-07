@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>Catarse — рисование в 2D и 3D</title>
+  <meta name="description" content="Catarse — лёгкий графический редактор для быстрых набросков: кисти, слои, 2D- и 3D-фигуры. Работает в браузере." />
+  <meta name="theme-color" content="#eaf3ff" />
+  <meta property="og:title" content="Catarse" />
+  <meta property="og:description" content="Лёгкий графический редактор для быстрых набросков в 2D и 3D. Работает в браузере." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007aff'/%3E%3Cpath d='M28 72 L40 44 L56 60 L72 28' fill='none' stroke='white' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Catarse" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- OrbitControls импортирует «three» по имени; указываем, где лежит локальная копия -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <symbol id="icon-brush" viewBox="0 0 24 24"><path d="M13 9 19 3a2.1 2.1 0 0 1 3 3l-6 6-3 1-2-2zM11 12c-2.4-.6-4.4.9-4.4 3.2 0 2-1.4 3.3-3.6 3.6 2.6 1.6 7.8 1.4 9.2-1.9.7-1.6.2-3.3-1.2-4.9Z"/></symbol>
+    <symbol id="icon-brush-round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.2"/></symbol>
+    <symbol id="icon-brush-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/><path d="M8 8h8v8H8z"/></symbol>
+    <symbol id="icon-brush-spray" viewBox="0 0 24 24"><path d="M5 18h5l2-5-4-2-3 7Z"/><path d="m11 10 2-2m2 0 1-2m1 6 2-1M5 5l1 1m5-4v2m8 3 2-1"/><circle cx="17" cy="16" r="1"/><circle cx="20" cy="19" r=".7"/></symbol>
+    <symbol id="icon-brush-watercolor" viewBox="0 0 24 24"><path d="M12 3C9.2 7 5.5 10.2 5.5 14a6.5 6.5 0 0 0 13 0C18.5 10.2 14.8 7 12 3Z"/><path d="M8.5 15.5c.4 1.6 1.5 2.4 3 2.6"/></symbol>
+    <symbol id="icon-brush-oil" viewBox="0 0 24 24"><path d="M4 17c3-1 4-5 7-5s4 4 9 2l-2 5H6Z"/><path d="m8 12 7-8 2 2-6 8M15 4l2-1 2 2-2 2"/><circle cx="7" cy="18" r=".8"/></symbol>
+    <symbol id="icon-eraser" viewBox="0 0 24 24"><path d="m9 19-5-5a2 2 0 0 1 0-2.8l7.9-7.9a2 2 0 0 1 2.8 0l5.9 5.9a2 2 0 0 1 0 2.8L14 19H9Zm0-12 8 8m-3 4h7"/></symbol>
+    <symbol id="icon-size" viewBox="0 0 24 24"><path d="M4 8h16" stroke-width="1.4"/><path d="M4 16h16" stroke-width="3"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="m9 4-5 5 5 5M4 9h10a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="icon-redo" viewBox="0 0 24 24"><path d="m15 4 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface, white)"/><circle cx="15" cy="17" r="2" fill="var(--surface, white)"/></symbol>
+    <symbol id="icon-shapes" viewBox="0 0 24 24"><rect x="3" y="10" width="9" height="9" rx="1"/><path d="m13 13 4-8 4 8z"/></symbol>
+    <symbol id="icon-select" viewBox="0 0 24 24"><path d="M5 4v15l4-4 3 5 3-2-3-5h6z"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="icon-scene-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.4-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.4 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10 6.7c.7-.1 1.3-.2 2-.2 6.1 0 9.5 5.5 9.5 5.5s-.7 1.1-2 2.3M6.3 7.9A15.3 15.3 0 0 0 2.5 12s3.4 5.5 9.5 5.5a11 11 0 0 0 3.2-.5"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></symbol>
+    <symbol id="icon-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
+    <symbol id="icon-rotate" viewBox="0 0 24 24"><path d="M20 7v5h-5m5 0a8 8 0 1 0-2.2 5.5"/></symbol>
+    <symbol id="icon-scale" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7-7 7M11 20H4v-7m0 7 7-7"/></symbol>
+    <symbol id="icon-multi" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><path d="M19 9v9a2 2 0 0 1-2 2H9"/></symbol>
+    <symbol id="icon-3d" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+    <symbol id="icon-depth" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6M17 10l3 2-3 2"/></symbol>
+    <symbol id="icon-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="icon-work-plane" viewBox="0 0 24 24"><path d="m3 16 9-5 9 5-9 5-9-5Z"/><path d="M12 11V2m-3 3 3-3 3 3M3 16V9l9-5 9 5v7"/></symbol>
+    <symbol id="icon-face-plane" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3"/></symbol>
+    <symbol id="icon-magnet" viewBox="0 0 24 24"><path d="M6 4v9a6 6 0 0 0 12 0V4h-4v9a2 2 0 0 1-4 0V4H6Z"/><path d="M6 8h4m4 0h4"/></symbol>
+    <symbol id="icon-snap" viewBox="0 0 24 24"><path d="M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 7v5h5M4.5 12a8 8 0 1 0 2-5.3L4 9"/></symbol>
+    <symbol id="icon-timeline" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14m8-14v14M3 10h18"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="icon-trash-small" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
+    <symbol id="icon-primitive-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+    <symbol id="icon-primitive-rectangle" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1.5"/></symbol>
+    <symbol id="icon-primitive-triangle" viewBox="0 0 24 24"><path d="M12 4 21 20H3L12 4Z"/></symbol>
+    <symbol id="icon-primitive-eqtriangle" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/></symbol>
+    <symbol id="icon-primitive-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="icon-primitive-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></symbol>
+    <symbol id="icon-primitive-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8Z"/></symbol>
+    <symbol id="icon-primitive-hexagon" viewBox="0 0 24 24"><path d="m7 3.8 10 0 5 8.2-5 8.2H7L2 12l5-8.2Z"/></symbol>
+    <symbol id="icon-primitive-semicircle" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0H3Z"/></symbol>
+    <symbol id="icon-primitive-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="icon-primitive-cube" viewBox="0 0 24 24"><path d="m12 2.8 9 4.8v9.2l-9 4.8-9-4.8V7.6l9-4.8Z M3 7.6l9 5 9-5M12 12.6v9"/></symbol>
+    <symbol id="icon-primitive-sphere" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol>
+    <symbol id="icon-primitive-cylinder" viewBox="0 0 24 24"><path d="M4 6c0-2 3.6-3.5 8-3.5S20 4 20 6v12c0 2-3.6 3.5-8 3.5S4 20 4 18V6Z M4 6c0 2 3.6 3.5 8 3.5S20 8 20 6"/></symbol>
+    <symbol id="icon-primitive-cone" viewBox="0 0 24 24"><path d="M12 3 3.5 19c0 2 17 2 17 0L12 3Z M3.5 19c0-2 17-2 17 0"/></symbol>
+    <symbol id="icon-primitive-torus" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6.5"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/></symbol>
+    <symbol id="icon-primitive-plane" viewBox="0 0 24 24"><path d="m3 8 13-4 5 12-13 4L3 8Z M3 8l13 4 5 4M16 12l-8 8"/></symbol>
+  </svg>
+
+  <header id="toolbar" aria-label="Catarse">
+    <span class="app-name">Catarse</span>
+    <div class="toolbar-group drawing-tools" role="group" data-i18n-title="workspace.drawing">
+      <div class="tool-palette">
+      <div class="tool-wrap">
+        <button id="brushButton" aria-keyshortcuts="B" data-i18n-title="tool.brush" aria-controls="brushDropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-brush"/></svg><span data-i18n="tool.brush">Кисть</span></button>
+        <div id="brushDropdown" class="settings-menu" hidden>
+          <button class="brush-item" data-brush-type="round" data-i18n-title="brush.round" aria-label="Круглая кисть" title="Круглая кисть"><svg class="icon" aria-hidden="true"><use href="#icon-brush-round"/></svg><span data-i18n="brush.round">Круглая кисть</span></button>
+          <button class="brush-item" data-brush-type="square" data-i18n-title="brush.square" aria-label="Квадратная кисть" title="Квадратная кисть"><svg class="icon" aria-hidden="true"><use href="#icon-brush-square"/></svg><span data-i18n="brush.square">Квадратная кисть</span></button>
+          <button class="brush-item" data-brush-type="spray" data-i18n-title="brush.spray" aria-label="Спрей" title="Спрей"><svg class="icon" aria-hidden="true"><use href="#icon-brush-spray"/></svg><span data-i18n="brush.spray">Спрей</span></button>
+          <button class="brush-item" data-brush-type="watercolor" data-i18n-title="brush.watercolor" aria-label="Акварель" title="Акварель"><svg class="icon" aria-hidden="true"><use href="#icon-brush-watercolor"/></svg><span data-i18n="brush.watercolor">Акварель</span></button>
+          <button class="brush-item" data-brush-type="oil" data-i18n-title="brush.oil" aria-label="Масляная краска" title="Масляная краска"><svg class="icon" aria-hidden="true"><use href="#icon-brush-oil"/></svg><span data-i18n="brush.oil">Масляная краска</span></button>
+        </div>
+      </div>
+      <button id="eraserButton" aria-keyshortcuts="E" data-i18n-title="brush.eraser" data-brush-type="eraser" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-eraser"/></svg></button>
+      </div>
+      <div class="tool-settings">
+      <input type="color" id="colorPickerSetting" value="#000000" data-i18n-title="settings.color" />
+      <label class="brush-size" data-i18n-title="settings.thickness">
+        <svg class="icon" aria-hidden="true"><use href="#icon-size"/></svg>
+        <input type="range" id="brushThicknessSetting" min="1" max="20" value="5" data-i18n-title="settings.thickness" />
+        <output id="brushThicknessValue" for="brushThicknessSetting">5</output>
+      </label>
+      <button id="undoButton" data-i18n-title="history.undo" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg></button>
+      <button id="redoButton" data-i18n-title="history.redo" disabled><svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg></button>
+      <div class="tool-wrap">
+        <button id="settingsButton" data-i18n-title="tool.settings" aria-controls="brushSettingsDropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg></button>
+        <div id="brushSettingsDropdown" class="settings-menu" hidden>
+          <div>
+            <label for="opacitySetting" data-i18n="settings.opacity">Непрозрачность</label>
+            <input type="range" id="opacitySetting" min="0" max="100" value="100" />
+          </div>
+          <div>
+            <label for="brightnessSetting" data-i18n="settings.brightness">Яркость</label>
+            <input type="range" id="brightnessSetting" min="-100" max="100" value="0" />
+          </div>
+          <div>
+            <label for="contrastSetting" data-i18n="settings.contrast">Контраст</label>
+            <input type="range" id="contrastSetting" min="-100" max="100" value="0" />
+          </div>
+          <div>
+            <label for="fingerDrawsSetting"><input type="checkbox" id="fingerDrawsSetting" checked /><span data-i18n="settings.fingerDraws">Рисовать пальцем</span></label>
+          </div>
+          <button id="penDebugToggle" class="wide" type="button" aria-expanded="false" data-i18n="settings.penDebug">Диагностика пера</button>
+        </div>
+      </div>
+      </div>
+      <div class="tool-wrap primitive-wrap">
+        <button id="meshButton" data-i18n-title="tool.primitives" aria-controls="meshDropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-shapes"/></svg></button>
+        <div id="meshDropdown" class="settings-menu primitive-picker" hidden role="dialog" aria-label="Выбор фигуры">
+          <div class="primitive-picker-header"><strong data-i18n="tool.primitives">Фигуры</strong><button type="button" class="primitive-picker-close" aria-label="Закрыть" title="Закрыть"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+          <label class="primitive-color-row" for="primitiveColor" data-i18n="prim.color">Цвет фигуры</label>
+          <input type="color" id="primitiveColor" value="#0077ff" />
+          <div class="menu-title" data-i18n="prim.group2d">2D фигуры</div>
+          <div id="meshList2D" class="mesh-grid"></div>
+          <div class="menu-title" data-i18n="prim.group3d">3D фигуры</div>
+          <div id="meshList3D" class="mesh-grid"></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="toolbar-group view-tools" role="group" data-i18n-title="workspace.view">
+      <button id="toggleModeButton" data-i18n-title="tool.toggleMode" aria-pressed="false">2D</button>
+      <button id="selectObjectButton" data-i18n-title="transform.select" aria-pressed="true" hidden><svg class="icon" aria-hidden="true"><use href="#icon-select"/></svg></button>
+      <button id="orbitModeButton" data-i18n-title="mode.orbitButton" aria-pressed="false" hidden><svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg></button>
+      <button id="resetViewButton" data-i18n-title="tool.resetView"><svg class="icon" aria-hidden="true"><use href="#icon-fit"/></svg></button>
+      <button id="gridButton" data-i18n-title="tool.grid" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button>
+      <div id="drawingPlaneTools" hidden>
+        <label class="plane-select-wrap" data-custom-tooltip data-i18n-title="tool.screenMode">
+          <svg class="icon" aria-hidden="true"><use href="#icon-screen"/></svg>
+          <select id="gridPlane" aria-label="Screen mode">
+            <option value="view" data-i18n="tool.planeScreen" selected>Экран</option>
+            <option value="z">XY</option>
+            <option value="y">XZ</option>
+            <option value="x">YZ</option>
+          </select>
+        </label>
+        <label class="plane-offset" data-custom-tooltip data-i18n-title="tool.depth">
+          <svg class="icon" aria-hidden="true"><use href="#icon-depth"/></svg>
+          <span id="drawingPlaneAxis">Z</span><input id="drawingPlaneOffset" type="number" value="0" step="0.1" min="-10000" max="10000" aria-label="Depth">
+        </label>
+        <button id="pickDrawingDepthButton" class="iconized-button" type="button" data-custom-tooltip data-i18n-title="tool.pickDepth" aria-label="Глубина с линии"><svg class="icon" aria-hidden="true"><use href="#icon-depth"/></svg><span data-i18n="tool.pickDepth">Глубина с линии</span></button>
+        <button id="drawingPlanePreviewButton" class="iconized-button" type="button" data-custom-tooltip aria-pressed="true" data-i18n-title="tool.workPlane"><svg class="icon" aria-hidden="true"><use href="#icon-work-plane"/></svg><span class="button-label" data-i18n="tool.workPlane">Плоскость</span></button>
+        <button id="faceDrawingPlaneButton" class="iconized-button" type="button" data-custom-tooltip data-i18n-title="tool.facePlane"><svg class="icon" aria-hidden="true"><use href="#icon-face-plane"/></svg><span class="button-label" data-i18n="tool.facePlane">Вид</span></button>
+        <button id="snapDrawingButton" class="iconized-button" type="button" data-custom-tooltip aria-pressed="false" data-i18n-title="tool.snap"><svg class="icon" aria-hidden="true"><use href="#icon-magnet"/></svg><span class="button-label" data-i18n="tool.snap">Привязка</span></button>
+      </div>
+    </div>
+
+    <div class="toolbar-group project-tools" role="group" data-i18n-title="file.project">
+      <button id="layerPanelToggle" data-i18n-title="tool.layers" aria-controls="layerPanel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-layers"/></svg></button>
+      <div class="tool-wrap">
+        <button id="projectButton" data-i18n-title="file.project" aria-controls="projectMenu" aria-expanded="false"><span data-i18n="file.project">Проект</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+        <div id="projectMenu" class="settings-menu align-right" hidden>
+          <button id="newProjectButton" data-i18n="file.new">Новый проект</button>
+          <button id="openProjectButton" data-i18n="file.open">Открыть проект</button>
+          <button id="saveProjectButton" data-i18n="file.save">Сохранить проект</button>
+          <div class="menu-secondary">
+            <button id="helpButton" data-i18n="workspace.help">Справка</button>
+            <label class="language-picker" aria-label="Interface language">
+              <span class="visually-hidden" data-i18n="lang.label">Language</span>
+              <select id="langSelect" data-i18n-title="lang.switch" aria-label="Interface language">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+                <option value="zh-CN">简体中文</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="tool-wrap">
+        <button id="exportButton" class="primary-button" data-i18n-title="file.export" aria-expanded="false" aria-controls="exportMenu"><span data-i18n="file.export">Экспорт</span></button>
+        <div id="exportMenu" class="settings-menu align-right" hidden>
+          <label class="inline-label"><input type="checkbox" id="exportTransparent" /> <span data-i18n="export.transparent">Прозрачный фон</span></label>
+          <label class="inline-label" for="exportScale"><span data-i18n="export.scale">Размер:</span>
+            <select id="exportScale">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+            </select>
+          </label>
+          <button id="exportSave" class="wide" data-i18n="export.save">Сохранить PNG</button>
+          <button id="exportSequence" class="wide" data-i18n="export.sequence" hidden>Все кадры PNG (ZIP)</button>
+          <button id="exportMp4" class="wide" hidden>MP4</button>
+          <div id="exportProgress" role="status"></div>
+          <a id="exportDownload" hidden></a>
+        </div>
+      </div>
+    </div>
+    <div id="mouseIndicator" style="display: none;" data-i18n="mode.draw">Режим: Рисование</div>
+  </header>
+  <input type="file" id="openProjectInput" accept=".json,application/json" hidden />
+
+  <div id="timeline" data-i18n-title="timeline.title">
+    <button id="framePickerButton" data-i18n-title="timeline.title" aria-expanded="false" aria-controls="framePicker" disabled>…</button>
+    <button type="button" id="savePoseButton" data-i18n-title="timeline.savePose" title="Сохранить позу" hidden>◇</button>
+    <div id="framePicker" hidden>
+      <div id="frameList" role="group" data-i18n-title="timeline.title"></div>
+      <button id="addFrameButton" data-i18n="timeline.add" data-i18n-title="timeline.add">+ Кадр</button>
+      <div id="frameActions">
+        <button type="button" id="insertFrameButton" data-i18n="timeline.insert">Вставить после</button>
+        <button type="button" id="duplicateFrameButton" data-i18n="timeline.duplicate">Дублировать</button>
+        <button type="button" id="deleteFrameButton" data-i18n="timeline.delete">Удалить</button>
+        <button type="button" id="moveFrameLeft" data-i18n-title="timeline.left">←</button>
+        <button type="button" id="moveFrameRight" data-i18n-title="timeline.right">→</button>
+        <label><span data-i18n="timeline.duration">Длительность (кадры)</span>
+          <input type="number" id="frameDuration" min="1" step="1" required>
+        </label>
+        <output id="frameTime"></output>
+      </div>
+      <div id="onionSettings">
+        <label><input id="onionSkin" type="checkbox"> <span data-i18n="timeline.onion">Луковая кожа</span></label>
+        <p id="onionHint" data-i18n="timeline.onionHint">Предыдущие кадры красные, следующие зелёные. Добавь второй кадр, чтобы увидеть подсказку.</p>
+        <label><span data-i18n="timeline.neighbors">Кадров с каждой стороны</span>
+          <select id="onionCount"><option>1</option><option>2</option><option>3</option></select>
+        </label>
+        <label><span data-i18n="timeline.opacity">Непрозрачность</span>
+          <input id="onionOpacity" type="range" min="10" max="70" value="30">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Переключатели режимов работы с фигурами -->
+  <div id="transformPanel" role="group" data-i18n-title="transform.panel">
+    <button class="mode-button" id="collapseTransformButton" data-i18n-title="transform.panel" title="Инструменты фигуры" aria-controls="transformPanel" aria-expanded="true" hidden>▾</button>
+    <button class="mode-button" data-mode="move" data-i18n-title="transform.move" title="Перемещение (T)" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-move"/></svg></button>
+    <button class="mode-button" data-mode="rotate" data-i18n-title="transform.rotate" title="Поворот (R)" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-rotate"/></svg></button>
+    <button class="mode-button" data-mode="scale" data-i18n-title="transform.scale" title="Масштаб (S)" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-scale"/></svg></button>
+    <button class="mode-button" id="multiSelectButton" data-i18n-title="transform.multi" title="Выбрать несколько фигур" aria-pressed="false" hidden><svg class="icon" aria-hidden="true"><use href="#icon-multi"/></svg></button>
+    <button class="mode-button" id="transformPropertiesButton" data-i18n-title="transform.properties" title="Параметры фигуры" aria-controls="transformProperties" hidden>XYZ</button>
+    <button class="mode-button" id="exitModesButton" data-i18n-title="transform.exit" title="Выйти из режима (Esc)"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+
+  <!-- Диагностика камеры: показывается только по адресу ...?debug -->
+  <div id="cameraPositionDisplay" hidden></div>
+
+  <aside id="layerPanel" aria-labelledby="layerPanelTitle" hidden>
+    <div class="panel-header">
+      <h2 id="layerPanelTitle" data-i18n="tool.layers">Слои и сцена</h2>
+      <button id="closeLayerPanel" data-i18n-title="tool.close"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    </div>
+    <div class="panel-body">
+      <section class="panel-section" aria-labelledby="layersTitle">
+        <div class="section-header">
+          <h3 id="layersTitle" data-i18n="workspace.layers">Слои</h3>
+          <button id="addLayerButton" data-i18n-title="layer.add"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+        </div>
+        <div class="layer-list" id="layerList"></div>
+      </section>
+
+      <section id="objectPanel" class="panel-section">
+        <h3 data-i18n="objects.title">Объекты текущего слоя</h3>
+        <ul id="objectList">
+          <li data-i18n="objects.none">Нет объектов</li>
+        </ul>
+      </section>
+
+      <section id="transformProperties" class="panel-section" aria-labelledby="transformPropertiesTitle" hidden>
+        <h3 id="transformPropertiesTitle" tabindex="-1" data-i18n="transform.properties">Параметры фигуры</h3>
+        <fieldset>
+          <legend data-i18n="transform.position">Положение</legend>
+          <label>X <input type="number" inputmode="decimal" step="any" data-transform="position" data-axis="x"></label>
+          <label>Y <input type="number" inputmode="decimal" step="any" data-transform="position" data-axis="y"></label>
+          <label>Z <input type="number" inputmode="decimal" step="any" data-transform="position" data-axis="z"></label>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="transform.rotationDegrees">Поворот (°)</legend>
+          <label>X <input type="number" inputmode="decimal" step="any" data-transform="rotation" data-axis="x"></label>
+          <label>Y <input type="number" inputmode="decimal" step="any" data-transform="rotation" data-axis="y"></label>
+          <label>Z <input type="number" inputmode="decimal" step="any" data-transform="rotation" data-axis="z"></label>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="transform.scaleFactor">Масштаб (×)</legend>
+          <label>X <input type="number" inputmode="decimal" step="any" min="0.00001" data-transform="scale" data-axis="x"></label>
+          <label>Y <input type="number" inputmode="decimal" step="any" min="0.00001" data-transform="scale" data-axis="y"></label>
+          <label>Z <input type="number" inputmode="decimal" step="any" min="0.00001" data-transform="scale" data-axis="z"></label>
+        </fieldset>
+        <label class="link-scale"><input id="linkScaleAxes" type="checkbox"> <span data-i18n="transform.linkScale">Сохранять пропорции</span></label>
+        <button id="resetTransformButton" data-i18n-title="transform.resetHint" data-i18n="transform.reset" data-i18n-title="transform.resetHint">Сбросить трансформацию</button>
+        <section id="geometryStack" class="geometry-stack" hidden aria-labelledby="geometryStackTitle">
+          <h4 id="geometryStackTitle" data-i18n="geometry.stackTitle">Процедурный стек</h4>
+          <div id="geometryStackOperations" class="geometry-stack-operations"></div>
+          <button type="button" id="addTransformModifier" data-i18n="geometry.addTransform">+ Transform</button>
+          <p class="geometry-stack-hint" data-i18n="geometry.stackHint">Операции применяются сверху вниз и не меняют исходную геометрию.</p>
+        </section>
+      </section>
+
+      <details id="scenePanel" class="panel-section">
+        <summary data-i18n="rig.title">Камеры и свет</summary>
+        <label><span data-i18n="rig.ambient">Фоновый свет</span><input id="rigAmbient" type="range" min="0" max="1" step="0.01" value="0.12"></label>
+        <label class="rig-stage-toggle"><input id="rigStage" type="checkbox"><span data-i18n="rig.stage">Тёмная сцена с тенями</span></label>
+        <button type="button" id="rigSpotlightPreset" data-i18n="rig.spotlightPreset">Настроить сцену с прожектором</button>
+        <div class="rig-actions">
+          <button type="button" id="rigAddCamera" data-i18n="rig.addCamera">+ Камера</button>
+          <button type="button" id="rigAddLight" data-i18n="rig.addLight">+ Свет</button>
+        </div>
+        <label class="rig-stage-toggle"><input id="rigInteractionMode" type="checkbox" aria-controls="rigMarkers"><span data-i18n="rig.interactionMode">Режим управления камерой и светом</span></label>
+        <p id="rigModeHint" class="rig-mode-hint" hidden data-i18n="rig.interactionHint">В этом режиме щелчки по холсту выбирают только камеру и свет. Рисование и выбор фигур временно отключены.</p>
+        <label><span data-i18n="rig.object">Объект сцены</span><select id="rigList"></select></label>
+        <div id="rigQuickControls" class="rig-quick-controls" hidden>
+          <strong id="rigQuickTitle" class="rig-quick-title"></strong>
+          <div class="rig-interaction-actions">
+            <button type="button" id="rigAimButton" aria-pressed="false" data-i18n="rig.setDirection">Задать направление</button>
+            <button type="button" id="rigPrecisionButton" aria-pressed="false" data-i18n="rig.preciseMove">Точное перемещение</button>
+          </div>
+          <p id="rigAimHint" class="rig-mode-hint" hidden data-i18n="rig.directionHint">Перетащите синюю точку рядом со значком камеры или света, чтобы задать направление.</p>
+          <div id="rigQuickCamera" hidden>
+            <label class="rig-range-control"><span data-i18n="rig.frameWidth">Ширина кадра</span><input id="rigQuickFov" type="range" min="10" max="120" step="1"><output id="rigQuickFovValue"></output></label>
+            <button type="button" id="rigPreviewButton" data-i18n="rig.preview">Предпросмотр камеры</button>
+          </div>
+          <div id="rigQuickLight" hidden>
+            <label class="rig-range-control"><span data-i18n="rig.brightness">Яркость</span><input id="rigQuickIntensity" type="range" min="0" max="10" step="0.1"><output id="rigQuickIntensityValue"></output></label>
+            <label id="rigQuickConeRow" class="rig-range-control"><span data-i18n="rig.beamWidth">Ширина луча</span><input id="rigQuickCone" type="range" min="5" max="85" step="1"><output id="rigQuickConeValue"></output></label>
+            <label class="rig-color-control"><span data-i18n="rig.color">Цвет</span><input id="rigQuickColor" type="color"></label>
+          </div>
+        </div>
+        <div id="rigFields" hidden>
+          <details id="rigAdvancedDetails" class="rig-advanced-details">
+            <summary data-i18n="rig.advanced">Точные параметры (XYZ и углы)</summary>
+            <fieldset id="rigPosition"><legend data-i18n="rig.position">Положение</legend>
+              <label>X<input type="number" step="any" required data-vector="position" data-axis="0"></label>
+              <label>Y<input type="number" step="any" required data-vector="position" data-axis="1"></label>
+              <label>Z<input type="number" step="any" required data-vector="position" data-axis="2"></label>
+            </fieldset>
+            <fieldset><legend data-i18n="rig.rotation">Поворот, °</legend>
+              <label>X<input type="number" step="any" required data-vector="rotation" data-axis="0"></label>
+              <label>Y<input type="number" step="any" required data-vector="rotation" data-axis="1"></label>
+              <label>Z<input type="number" step="any" required data-vector="rotation" data-axis="2"></label>
+            </fieldset>
+            <label id="rigFovRow"><span data-i18n="rig.fov">Угол обзора, °</span><input type="number" id="rigFov" required min="10" max="120" step="any" data-setting="fov"></label>
+            <div id="rigLightFields">
+              <label><span data-i18n="rig.lightType">Тип света</span>
+                <select id="rigLightType" data-setting="lightType">
+                  <option value="spot" data-i18n="rig.spot">Прожектор</option>
+                  <option value="directional" data-i18n="rig.directional">Направленный</option>
+                </select>
+              </label>
+              <label id="rigConeRow"><span data-i18n="rig.cone">Полуугол луча, °</span><input type="number" id="rigCone" required min="5" max="85" step="any" data-setting="cone"></label>
+              <label><span data-i18n="rig.color">Цвет</span><input type="color" id="rigColor" data-setting="color"></label>
+              <label><span data-i18n="rig.intensity">Яркость</span><input type="number" id="rigIntensity" required min="0" max="10" step="any" data-setting="intensity"></label>
+            </div>
+          </details>
+          <div class="rig-object-actions">
+            <button type="button" id="rigActivate" data-i18n="rig.activate">Сделать активной</button>
+            <button type="button" id="rigDelete" data-i18n="rig.delete">Удалить объект</button>
+          </div>
+        </div>
+      </details>
+      <a href="https://github.com/Goamo/Catarse" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="GitHub Repository">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38
+            0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01
+            1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95
+            0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.68 7.68 0 012-.27c.68.003
+            1.36.092 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15
+            0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01
+            8.01 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <div id="rigMarkers" role="group" data-i18n-title="rig.markersLabel" hidden></div>
+  <div id="placementStatus" role="status" aria-live="polite" hidden></div>
+
+  <!-- Курсор ластика и подсказка при первом запуске -->
+  <div id="brushCursor" hidden></div>
+  <div id="hint" role="status" hidden data-i18n="hint.first">Нажмите ? — справка по горячим клавишам</div>
+
+  <dialog id="rigPreview" aria-labelledby="rigPreviewTitle">
+    <h2 id="rigPreviewTitle" data-i18n="rig.preview">Предпросмотр камеры</h2>
+    <div id="rigPreviewCanvas"></div>
+    <button type="button" id="rigPreviewClose" data-i18n="tool.close">Закрыть</button>
+  </dialog>
+
+  <!-- Справка -->
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="help.title">Справка</h2>
+    <table>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Z</kbd></td><td data-i18n="help.undo">Отменить</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Y</kbd></td><td data-i18n="help.redo">Повторить</td></tr>
+      <tr><td><kbd>E</kbd></td><td data-i18n="help.eraser">Ластик</td></tr>
+      <tr><td><kbd>B</kbd></td><td data-i18n="help.brush">Вернуться к последней кисти</td></tr>
+      <tr><td><kbd>T</kbd></td><td data-i18n="help.move">Режим перемещения фигур</td></tr>
+      <tr><td><kbd>Shift</kbd> + ⇄</td><td data-i18n="help.gridSnap">Перетащить ручку перемещения с привязкой к сетке</td></tr>
+      <tr><td><kbd>R</kbd></td><td data-i18n="help.rotate">Режим поворота фигур</td></tr>
+      <tr><td><kbd>S</kbd></td><td data-i18n="help.scale">Режим масштаба фигур</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <span data-i18n="help.click">щелчок</span></td><td data-i18n="help.multi">Выделить несколько фигур</td></tr>
+      <tr><td><svg class="icon" aria-hidden="true"><use href="#icon-multi"/></svg></td><td data-i18n="help.multiTouch">Коснитесь нужных фигур, затем снова нажмите кнопку, чтобы управлять группой. Масштаб группы меняется пропорционально.</td></tr>
+      <tr><td>XYZ</td><td data-i18n="help.transformProperties">Точные параметры выбранной фигуры</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>D</kbd></td><td data-i18n="help.duplicate">Копия выбранных фигур</td></tr>
+      <tr><td><kbd>Delete</kbd></td><td data-i18n="help.delete">Удалить выбранные фигуры</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td data-i18n="help.exit">Выйти из режима</td></tr>
+      <tr><td><kbd>Shift</kbd> + <span data-i18n="help.drag">потянуть мышью</span></td><td data-i18n="help.orbit">Вращать камеру (в режиме 3D)</td></tr>
+      <tr><td><svg class="icon" aria-hidden="true"><use href="#icon-camera"/></svg> <span data-i18n="mode.orbitButton">Камера</span></td><td data-i18n="help.orbitTouch">Вращение одним пальцем, масштаб и сдвиг двумя (в режиме 3D)</td></tr>
+      <tr><td><kbd>Home</kbd></td><td data-i18n="help.resetView">Сбросить вид: по центру, без поворота</td></tr>
+      <tr><td data-i18n="help.wheel">колесо мыши</td><td data-i18n="help.zoom">Масштаб холста</td></tr>
+      <tr><td data-i18n="help.twoFingers">два пальца</td><td data-i18n="help.pan">Сдвиг, масштаб и поворот холста</td></tr>
+      <tr><td data-i18n="help.twoTap">тап двумя пальцами</td><td data-i18n="help.undo">Отменить</td></tr>
+      <tr><td data-i18n="help.threeTap">тап тремя пальцами</td><td data-i18n="help.redo">Повторить</td></tr>
+      <tr><td>XY / XZ / YZ</td><td data-i18n="help.drawingPlane">Выберите плоскость и задайте её координату независимо от сетки. «Глубина с линии» переносит координату с выбранного штриха. Обычное рисование не ищет соседние линии и не меняет глубину автоматически. Привязка к узлам включается отдельно.</td></tr>
+      <tr><td data-i18n="help.doubleClick">двойной щелчок по имени</td><td data-i18n="help.rename">Переименовать слой</td></tr>
+    </table>
+    <p data-i18n="help.hint">Рисунок сохраняется в браузере автоматически. Чтобы перенести его, сохраните проект в файл.</p>
+    <button id="helpClose" data-i18n="help.close">Закрыть</button>
+  </dialog>
+
+  <!-- Канвас -->
+  <canvas id="unifiedCanvas"></canvas>
+
+  <!-- Зависимости -->
+  <script src="vendor/anime.min.js"></script>
+  <script>
+    // Wii-inspired icon dock: icons stay visually quiet; translated names appear on hover/focus.
+    (() => {
+      // Icon-first controls across the workspace. Complex menus and data fields
+      // deliberately keep their visible text; only compact actions become icons.
+      const icons = {
+        brushButton: 'icon-brush', eraserButton: 'icon-eraser',
+        undoButton: 'icon-undo', redoButton: 'icon-redo', settingsButton: 'icon-settings',
+        meshButton: 'icon-shapes', toggleModeButton: 'icon-3d',
+        selectObjectButton: 'icon-select', orbitModeButton: 'icon-camera',
+        resetViewButton: 'icon-fit', gridButton: 'icon-grid',
+        pickDrawingDepthButton: 'icon-depth', drawingPlanePreviewButton: 'icon-grid',
+        faceDrawingPlaneButton: 'icon-camera', snapDrawingButton: 'icon-snap',
+        layerPanelToggle: 'icon-layers', projectButton: 'icon-folder', exportButton: 'icon-export',
+        framePickerButton: 'icon-timeline', savePoseButton: 'icon-camera',
+        addFrameButton: 'icon-plus', insertFrameButton: 'icon-plus',
+        duplicateFrameButton: 'icon-copy', deleteFrameButton: 'icon-trash-small',
+        moveFrameLeft: 'icon-up', moveFrameRight: 'icon-down',
+        transformPropertiesButton: 'icon-settings', resetTransformButton: 'icon-reset',
+        collapseTransformButton: 'icon-chevron', closeLayerPanel: 'icon-close',
+        addLayerButton: 'icon-plus'
+      };
+      const iconize = (button, symbol) => {
+        if (!button || button.dataset.iconized === 'true') return;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `#${symbol}`); svg.append(use);
+        const label = document.createElement('span');
+        label.className = 'button-label';
+        while (button.firstChild) label.append(button.firstChild);
+        button.append(svg, label);
+        button.classList.add('iconized-button');
+        button.dataset.iconized = 'true';
+        const updateLabel = () => {
+          const title = button.getAttribute('title');
+          const text = label.textContent.trim();
+          const accessibleName = title || button.getAttribute('aria-label') || text;
+          if (accessibleName) button.setAttribute('aria-label', accessibleName);
+        };
+        updateLabel();
+        new MutationObserver(updateLabel).observe(button, { attributes: true, attributeFilter: ['title'] });
+      };
+      const apply = () => {
+        for (const [id, symbol] of Object.entries(icons)) iconize(document.getElementById(id), symbol);
+        // Transform buttons already contain their own purpose-drawn SVGs.
+        document.querySelectorAll('#transformPanel button[data-mode], #transformPanel #multiSelectButton, #transformPanel #exitModesButton')
+          .forEach(button => {
+            if (button.dataset.iconized === 'true') return;
+            const existing = button.querySelector(':scope > .icon');
+            if (!existing) return;
+            button.classList.add('iconized-button');
+            button.dataset.iconized = 'true';
+            const update = () => { if (button.title) button.setAttribute('aria-label', button.title); };
+            update();
+            new MutationObserver(update).observe(button, { attributes: true, attributeFilter: ['title'] });
+          });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true });
+      else apply();
+    })();
+  </script>
+  <script type="module" src="index.js"></script>
+</body>
+</html>
