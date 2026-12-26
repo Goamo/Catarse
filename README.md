@@ -1,248 +1,201 @@
-# Catarse
+# Catarse 1.5 Beta
 
-**A 2D-oriented graphics editor with 3D capabilities.**
+**Catarse** is an open-source, browser-based graphics editor for quickly exploring visual ideas in 2D with 3D support. It is intended for sketches, visual concepts, composition studies and communicating ideas—not as a replacement for full-featured production software.
 
-Catarse is an open-source graphics editor designed for quickly capturing ideas, plans, and visual concepts. It is intended for designers, artists, engineers, and other creative professionals who need to communicate their vision clearly — whether during client meetings, team discussions, workshops, or individual creative work.
+- **Live demo:** https://goamo.github.io/catarse-official/
+- **Source code:** https://github.com/Goamo/Catarse
+- **License:** GNU General Public License v3.0 (see [`LICENSE`](LICENSE))
+- **Beta build:** `1.5.0-alpha.35.15` — an experimental beta build for testing the evolving 2D/3D workspace and object-interaction workflows.
 
-The editor combines 2D drawing tools with a lightweight 3D environment, allowing users to create illustrations, explore spatial forms, and develop visual concepts within a single workspace.
+> Catarse 1.5 Beta is under active development. Features, interface details and device behavior may change between builds; keep backups of projects used for testing.
 
-Built with JavaScript, WebGL, and Three.js, Catarse is not intended to replace industry-standard professional software. Instead, it focuses on a different, yet equally important part of the creative process:
+## What is included
 
-- Quickly sketching out ideas and concepts while they are still fresh.
-- Creating 2D illustrations with additional 3D elements.
-- Exploring spatial relationships, perspective, and compositions.
-- Providing visual support during live discussions, meetings, and workshops.
-- Combining drawings and geometric forms within a shared workspace.
-- Experimenting with visual solutions in a lightweight environment.
-- Saving the results of creative work and discussions as raster images (e.g., PNG).
+- 2D drawing brushes, including round, square, spray, watercolor and oil-style brushes.
+- An eraser that can remove parts of existing strokes.
+- Layers with visibility, deletion, renaming and ordering controls.
+- 2D and 3D primitives, with selection and move, rotate and scale tools.
+- Undo and redo for supported editing operations.
+- A 3D workspace with drawing planes, camera controls and experimental Smart Anchor assistance.
+- Project save/open in Catarse's JSON project format, plus browser autosave.
+- PNG export with configurable output scale and image adjustments.
+- Timeline and frame-related controls for ongoing animation experiments.
+- Russian, English, Simplified Chinese and German interface translations.
+- Pointer Events input for mouse, touch and compatible styluses. Pressure-sensitive input depends on browser and hardware support.
+- A service-worker cache for offline use after the application has been loaded successfully once.
 
-Catarse aims to bring 2D drawing and 3D interaction closer together. Its 3D functionality serves as an extension of the drawing process rather than an attempt to become a conventional 3D modeling application.
-
-# Core Features
-
-The current development builds upon the original functionality of Catarse:
-
-1. **2D Drawing** — a collection of brushes for drawing across different planes.
-2. **3D Primitives** — adding and manipulating basic geometric objects.
-3. **Object Transformation** — moving, rotating, scaling, and deleting objects.
-4. **Layer Management** — organizing scene elements and controlling layer visibility.
-5. **2D/3D Workflow** — combining drawings and spatial objects within the same workspace.
-6. **Visual Export** — saving the current camera view as a PNG image.
-
-Catarse is an evolving project. Its functionality, interface, and interaction model are being gradually expanded and refined.
-
-# Current Development
-
-Catarse is under active development.
-
-The project has evolved beyond its initial release and continues to expand its architecture, creative capabilities, and supported workflows.
-
-Current development milestones:
-
-- **Version 1.0** — the initial stable release, introducing the core drawing, 3D object manipulation, and layer management functionality.
-- **Version 1.5.0-alpha.4** — an experimental development build focused on expanding the editor's architecture, improving interaction, and introducing new creative tools.
-
-Experimental builds may contain bugs, incomplete features, or unexpected behavior. They are primarily intended for testing and development rather than production use.
-
-# Latest Updates & Development Direction
-
-Recent development has focused on making Catarse a more flexible creative environment.
-
-Current areas of development include:
-
-- **Cross-Device Adaptation** — preparing the editor's tools and interface for desktop computers, laptops, tablets, and smartphones.
-- **Touchscreen & Stylus Interaction** — developing more intuitive controls for touch gestures, stylus input, and precision-based drawing.
-- **Scene Interaction** — improving object selection, transformation, and contextual controls.
-- **Animation Tools** — exploring timeline-based workflows and frame-by-frame animation.
-- **Smart Anchor** — developing a dynamic snapping system that can recognize existing lines and highlight nearby candidates, helping users connect new strokes to selected geometry.
-- **Creative Workflow Integration** — exploring ways to combine drawing, spatial objects, and additional technical tools within one environment.
-
-These areas represent ongoing development and future goals. Their availability depends on the current build.
-
-# Online Version
-
-You can try the currently deployed version of Catarse here:
-
-**https://goamo.github.io/catarse-official/**
-
-# Source Code & Repositories
-
-Catarse is an open-source project. Its source code and published web version are maintained in separate repositories.
-
-**Main Repository — source code and development:**
-
-https://github.com/Goamo/Catarse
-
-**Official Repository — published web version:**
-
-https://github.com/Goamo/catarse-official
-
-# Installation Guide
-
-Catarse is a browser-based application. To run it locally, you need a modern web browser and a local development server.
+Some tools and device-specific interactions are still experimental. The alpha release has not completed visual QA on every phone, tablet, stylus or desktop/browser combination.
 
 ## Requirements
 
-- A modern web browser.
-- Visual Studio Code (recommended).
-- Live Server extension for Visual Studio Code.
-- Node.js where required by the development workflow.
+- A modern browser with WebGL support and JavaScript modules enabled.
+- Node.js 18 or newer to use the included development server and test commands.
+- No npm packages need to be installed; Three.js and anime.js runtime files are included in `vendor/`.
 
-## Running Locally
+## Run locally
 
-1. **Download** or clone the repository containing the version you want to use.
+1. Download and extract the release archive.
+2. Open a terminal in the folder containing `package.json`.
+3. Start the local server:
 
-2. **Unzip** the downloaded archive, if applicable.
+   ```bash
+   npm start
+   ```
 
-3. **Install Visual Studio Code**:
+4. Open <http://localhost:8080> in your browser.
 
-   3.1) Open Visual Studio Code.
+To choose another port:
 
-   3.2) Find the **Extensions** tab in the left panel.
+```bash
+PORT=8095 npm start
+```
 
-   3.3) Search for **Live Server** and install it.
+On Windows PowerShell:
 
-4. **Open** the project folder in Visual Studio Code.
+```powershell
+$env:PORT=8095
+npm start
+```
 
-5. Find the application's `index.html` file.
+To test on a phone or tablet connected to the same Wi-Fi network, keep the server running and open `http://COMPUTER-LAN-IP:8080` on the device. Replace `COMPUTER-LAN-IP` with the computer's local network address. The operating system firewall may need to allow the selected port.
 
-6. Right-click the file and select **Open with Live Server**.
+The included server binds to `0.0.0.0` by default so other devices on the local network can reach it. It is a simple development server; do not expose it directly to the public internet.
 
-7. **Done!**
+## Tests and checks
 
-   Catarse should now open in your default browser, allowing you to work with the application locally.
+No dependency installation is required.
 
-For development builds, follow the instructions and scripts provided in the corresponding version's project folder.
+```bash
+npm run check
+npm test
+```
 
-# Development Roadmap
+- `npm run check` runs Node's syntax checker against the JavaScript modules in the application root.
+- `npm test` runs the automated unit and regression tests using Node's built-in test runner.
 
-Catarse is an evolving project, and its development is focused on gradually expanding the editor's creative capabilities, improving its usability, and bringing 2D and 3D workflows closer together.
+Passing automated tests does not replace browser-based and real-device testing. In particular, verify drawing, selection, transforms, project save/open, export, orientation changes and panel behavior on the devices you intend to support.
 
-**One of the main priorities of Catarse is to adapt its entire creative toolkit not only for desktop and laptop computers, but also for tablets and smartphones.**
+## Project structure
 
-Rather than simply adapting the existing desktop interface to smaller screens, the goal is to rethink and refine the interaction model for each type of device while maintaining a consistent creative environment.
+| Path | Purpose |
+|---|---|
+| `index.html`, `styles.css` | Application shell and interface styling |
+| `index.js` | Application entry point and module wiring |
+| `coreCanvas.js`, `globals.js` | Three.js scene, cameras, renderer and shared state |
+| `brushTools.js`, `strokes.js`, `strokeMath.js` | Drawing, stroke construction and stroke geometry |
+| `primitives.js`, `transformTools.js`, `gizmos.js` | Primitive creation, selection and transforms |
+| `geometryCore.js`, `geometryBindings.js`, `geometryOperations.js`, `geometryDataAdapter.js` | Geometry assets, instances, operations and serialization |
+| `layers.js`, `objectPanel.js`, `scenePanel.js` | Layer, object and scene panels |
+| `project.js`, `history.js`, `exportImage.js` | Project persistence, undo/redo and image export |
+| `smartAnchor.js`, `drawingAnchor.js`, `drawingPlaneMath.js` | Drawing assistance and plane calculations |
+| `timeline.js`, `framePreview.js` | Timeline and frame preview features |
+| `locales/`, `i18n.js`, `locales.js` | Interface translations and localization |
+| `vendor/` | Locally bundled third-party runtime libraries |
+| `tests/` | Automated unit and regression tests |
 
-This includes adapting tools and controls for touchscreens, stylus input, and traditional mouse and keyboard workflows.
+## Known limitations of this alpha
 
-The roadmap below outlines the planned development stages leading to **Catarse 2.0**, currently targeted for release in **2027**.
+- The interface is still being refined for narrow phone screens and touch-first use. Some panels and workflows may be awkward on specific devices.
+- Stylus pressure and side-button behavior depend on the device, browser and operating-system input stack; not every combination has been validated.
+- Some 3D camera and drawing-plane workflows remain more convenient with a keyboard and mouse than with touch alone.
+- Smart Anchor and frame/timeline workflows are experimental and may change.
+- The project format is evolving. Keep backup copies of important projects when testing alpha builds.
+- Offline availability depends on the service worker having installed its cache successfully while online. Browser storage can be cleared by the user or browser.
 
-Please note that this roadmap is provisional. Features, priorities, and estimated release periods may change during development.
+Please include your browser, operating system, device type and steps to reproduce when reporting a problem. Screenshots or short screen recordings are useful, but avoid sharing private project content.
 
-## Phase 1 — Foundation & Cross-Device Adaptation
-**Version 1.5.x**
+## Contributing and reporting issues
 
-*Current development stage*
+Bug reports and focused suggestions are welcome through [GitHub Issues](https://github.com/Goamo/Catarse/issues). For code changes, submit a pull request with a concise explanation and test results. Keep changes scoped, preserve existing project compatibility where possible, and do not claim device support without testing it.
 
-The main priority of this phase is to improve the existing editor architecture and adapt its tools and interaction model for different devices.
+## Third-party software
 
-Planned areas of development:
+Catarse includes third-party libraries in `vendor/`. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for their names and license information. Their original notices are retained alongside the bundled files where provided.
 
-- **Cross-Device Support** — adapting Catarse for desktop computers, laptops, tablets, and smartphones.
-- **Touchscreen & Stylus Interaction** — developing intuitive controls for touch gestures, stylus input, and precision-based drawing.
-- **Adaptive Interface** — reorganizing tools, panels, and controls to work comfortably across different screen sizes.
-- **Unified Workflow** — maintaining a consistent set of creative capabilities across devices rather than creating completely separate versions of the application.
-- **Scene Interaction** — improving object selection, contextual controls, and scene navigation.
-- **Object Manipulation** — refining movement, rotation, and scaling workflows for both traditional and touch-based input.
-- **Stability & Performance** — improving responsiveness and reliability across different hardware configurations.
+---
 
-The goal is to make Catarse a genuinely cross-device creative environment, where users can move between a desktop computer, tablet, or smartphone without losing access to the core workflow.
+## Кратко о проекте
 
-## Phase 2 — Advanced Drawing & Geometry
-**Version 1.6.x**
+Catarse — браузерный графический редактор для быстрых набросков и визуальных концепций в 2D с поддержкой 3D. Проект находится в стадии **1.5 Beta**: часть возможностей экспериментальна, а адаптация интерфейса и устройств ввода продолжает проверяться.
 
-The focus shifts towards making the relationship between 2D drawing and 3D geometry more direct.
+Для запуска нужны Node.js 18 или новее: распакуйте архив, выполните `npm start` в папке проекта и откройте <http://localhost:8080>. Установка npm-зависимостей не требуется. Проверки: `npm run check` и `npm test`.
 
-Planned features:
+## Scene Outliner (Alpha.8)
 
-- Drawing-based geometry creation.
-- Converting selected strokes into basic 3D forms.
-- Improved interaction between drawings and existing scene objects.
-- More flexible spatial snapping and alignment tools.
-- Further development of the Smart Anchor system.
-- Improved control over drawing planes and spatial references.
+Список объектов активного слоя с логическими группами, групповым выделением и трансформацией, переименованием, видимостью и блокировкой.
 
-## Phase 3 — Animation & Timeline
-**Version 1.7.x**
 
-This stage aims to introduce animation as another part of the creative workflow.
+### Scene Outliner icon assets
 
-Planned features:
+The Scene Outliner uses the in-document SVG symbol set in `index.html`. Standalone editable SVG source files and a reusable sprite are also provided in `icons/outliner/`.
 
-- Timeline-based animation workspace.
-- Frame-by-frame drawing tools.
-- Onion skin support for viewing neighboring animation frames.
-- Basic keyframe and object animation workflows.
-- Improved scene and animation organization.
-- Integration of animation tools with existing drawing and 3D functionality.
+### Alpha.10 — Hybrid Layers
+The Layers and Scene Outliner views are now combined into one expandable tree. Layers remain the main organizational units; each layer can reveal its groups and individual objects. Layer visibility and locking are available directly in the tree, and lock state is saved with the project.
 
-## Phase 4 — Creative & Technical Tools
-**Version 1.8.x**
+## Catarse Intelligence (alpha.34)
 
-This phase explores the integration of technical tools directly into the creative environment.
+Alpha.34 adds a local Intelligence Core and a compact assistant panel. It can summarize the current scene, search scene objects using the existing multilingual vocabulary, inspect selection context, prepare axis movement/uniform scaling for confirmation (recorded in Undo/Redo), produce informational action plans, and run the experimental Vision Core against the current canvas. The assistant is optional and can be disabled. It does not use a cloud language model. See [`RELEASE_NOTES_ALPHA34.md`](RELEASE_NOTES_ALPHA34.md) for implemented scope and limitations.
 
-Planned areas of development:
+## Catarse Vision Core (alpha.32)
 
-- An environment for technical artists and creative scripting.
-- Access to selected Catarse scene elements and properties through scripting.
-- Experimental visual node-based workflows.
-- More flexible object, geometry, material, and animation controls.
-- Exploration of user-created tools and extensions.
-- Improved integration between artistic workflows and procedural operations.
+The bundled `vision/vision_core.wasm` is a CPU-only scalar WebAssembly inference runtime. The compact trained model is stored in `vision/vision_model.bin` and is loaded by `VisionCore.create()` by default. It currently recognizes six synthetic sketch classes: `line`, `circle`, `square`, `triangle`, `ellipse`, and `cross`.
 
-## Phase 5 — Workflow Integration & Refinement
-**Version 1.9.x**
+To reproduce training on a development machine with Clang (or another C compiler via `CC`):
 
-The purpose of this stage is to consolidate the previous development phases and prepare the application for its next major release.
+```bash
+npm run train:vision
+npm run build:vision
+```
 
-Planned areas of development:
+Training runs natively on the CPU and generates the bundled INT8 model. End users do not need a C compiler or training tools: the prebuilt WASM runtime and model are included. This prototype is not connected to the scene search UI yet. Its synthetic-data score is not a measure of recognition quality on human drawings; real sketch collection, augmentation, evaluation and a larger model design are still required before semantic object recognition (for example, a hand-drawn cap) can be claimed.
 
-- Refinement of the overall interface and interaction model.
-- Improved project organization and scene management.
-- Further performance and stability improvements.
-- Review of file formats and project compatibility.
-- Improved import and export workflows.
-- Cross-device usability and workflow consistency.
-- Testing and preparation for the 2.0 release.
 
-## Phase 6 — Catarse 2.0
-**Target release: 2027**
+## Catarse 1.5.0-alpha.35.1 — Workspace refinement
 
-Catarse 2.0 is intended to represent a major milestone in the project's development.
+- Added a dedicated **Cameras & lights** workspace tab; camera and lighting controls no longer appear inside the Scene/Outliner tab.
+- The floating AI launcher is hidden whenever the shared Creative Workspace is open and returns when the workspace is closed.
+- Closing the assistant view returns to Scene instead of leaving an empty Intelligence tab.
+- Workspace tabs now use a five-mode layout; phone landscape uses a horizontally scrollable tab strip to preserve usable touch targets.
+- Automated verification: 193 tests and JavaScript syntax check (56 files).
 
-The goal is to bring together the main creative tools developed throughout the previous stages into a more unified environment.
 
-The expected direction includes:
+## Catarse 1.5.0-alpha.35.2 — Project Management Workspace
 
-- A more complete 2D and 3D creative workflow.
-- Improved drawing and geometry interaction.
-- Integrated animation capabilities.
-- A more flexible environment for technical and artistic workflows.
-- Improved project management and compatibility.
-- A refined interface designed for desktop computers, tablets, and smartphones.
-- A more stable and extensible application architecture.
+- Renamed the former Layers entry point to **Project Management**.
+- The shared workspace now has dedicated tabs for Layers & Objects, Resources, Intelligence, Geometry, Properties, and Cameras & Lights.
+- Existing scene hierarchy and search remain in Layers & Objects; the assistant reuses the same scene context and search integration.
+- Resources is an explicitly marked foundation view: a standalone asset manager is not yet connected. Animation remains in the existing timeline and is not duplicated here.
+- Updated Russian, English, German and Simplified Chinese labels.
 
-The exact feature set will depend on the progress and results of the preceding development stages.
 
-# Beyond 2.0
+## Catarse 1.5.0-alpha.35.3 — Project icon refinement
 
-Catarse is envisioned as a flexible creative environment that can grow beyond the boundaries of a conventional graphics editor.
+- Replaced the duplicated folder glyphs: **Project Management** now uses a compass/overview symbol, while the **Project** menu (create/open/save) uses an open-folder symbol.
+- Kept the existing button positions, actions, tooltips, and responsive layout unchanged.
+- Added regression coverage for both distinct SVG symbols and updated the offline cache version.
+- Automated verification: 197 tests and JavaScript syntax check (56 files).
 
-Long-term research and development may explore:
 
-- More advanced procedural tools and visual scripting.
-- Expanded interoperability with other creative applications and project formats.
-- Deeper integration of AI-assisted creative tools.
-- Collaborative workflows for artists, designers, and engineers.
-- A more extensible ecosystem of user-created tools and workflows.
+## Catarse 1.5.0-alpha.35.5 — Centered project search
 
-These ideas are part of the project's long-term vision and are not currently tied to a specific release date.
+- Removed the persistent AI toolbar button entirely; there is no floating AI launcher.
+- Added a wide, centered project search / command field in the top toolbar.
+- `Ctrl+K` (or `Cmd+K` on macOS) focuses the field. Submitting a query opens the Intelligence tab inside Project Management and sends the query to the existing assistant.
+- AI functionality remains available in the shared workspace and is not deleted.
+- On phone-sized screens the search field moves to its own toolbar row; the keyboard hint is hidden to preserve space.
+- Automated verification: 197 tests and JavaScript syntax check (56 files).
 
-# Feedback & Contributions
 
-As Catarse continues to evolve, some bugs, incomplete features, or unexpected behavior may occur, especially in experimental builds.
+## Catarse 1.5.0-alpha.35.7 — Subtle micro-interactions
 
-If you encounter any issues or have suggestions for improvement, please report them through the GitHub repository.
+- Added a soft focus lift and short icon nudge to the centered project search.
+- Added a restrained fade/slide entrance for the integrated Intelligence response and its message bubbles.
+- Added a compact entrance animation for the frame picker, tactile hover/press feedback for timeline controls, and a brief selected-frame emphasis.
+- All added motion respects the operating system's `prefers-reduced-motion` setting.
+- No drawing, geometry, project serialization, or animation playback logic was changed.
+- Automated verification: 197 tests and JavaScript syntax check (56 files).
 
-Clear descriptions of problems and steps to reproduce them are especially helpful.
 
-Thank you for your interest in Catarse!
+## Catarse 1.5.0-alpha.35.10 — Wii Classic Motion
+
+A unified, more expressive motion language inspired by Nintendo Wii: longer easing for panels, tabs, menus, controls, assistant replies and timeline selection. Direct drawing and geometry manipulation remain immediate, and reduced-motion preferences are respected. See `RELEASE_NOTES_ALPHA35_8.md`.

@@ -1,0 +1,13 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const compiler = process.env.CC || 'clang';
+const source = path.join(root, 'vision', 'train_vision.c');
+const output = path.join(root, 'vision', 'train_vision');
+const build = spawnSync(compiler, ['-O3', source, '-lm', '-o', output], { stdio: 'inherit' });
+if (build.error) throw build.error;
+if (build.status !== 0) process.exit(build.status ?? 1);
+const run = spawnSync(output, [path.join(root, 'vision', 'vision_model.bin')], { stdio: 'inherit' });
+if (run.error) throw run.error;
+if (run.status !== 0) process.exit(run.status ?? 1);
